@@ -1,0 +1,121 @@
+/*
+ * iOS / macOS look for small things:
+ *  - server icons as iOS app icons (squircle) with a red iOS badge for mentions
+ *  - macOS-style tooltips
+ *  - dialogs ("Are you sure?") slide down from the top like macOS sheets
+ */
+
+import { addStyle } from "./util";
+
+const ICONS_CSS = `
+/* squircle app icons (iOS uses ~22% corner radius) */
+[data-list-item-id^="guildsnav___"] foreignObject { mask: none !important; }
+[data-list-item-id^="guildsnav___"] img,
+[data-list-item-id^="guildsnav___"] [class*="childWrapper"],
+[data-list-item-id^="guildsnav___"] [class*="icon_"],
+[data-list-item-id^="guildsnav___"] [class*="wrapper_"] {
+    border-radius: 24% !important;
+    transition: border-radius .2s ease, transform .15s ease;
+}
+[data-list-item-id^="guildsnav___"] img {
+    box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .08);
+}
+/* folders look like iOS app folders */
+[class*="folderIconWrapper"], [class*="expandedFolderBackground"], [class*="folder_"] [class*="icon_"] {
+    border-radius: 24% !important;
+    background: hsl(0 0% 100% / .14) !important;
+    backdrop-filter: blur(12px);
+}
+
+/* red iOS badge in the top-right corner */
+[class*="listItem"] [class*="lowerBadge"],
+[class*="listItem"] [class*="upperBadge"]:has([class*="numberBadge"]) {
+    top: -5px !important;
+    right: -5px !important;
+    bottom: auto !important;
+    left: auto !important;
+    pointer-events: none;
+}
+[class*="listItem"] [class*="numberBadge"],
+[class*="listItem"] [class*="lowerBadge"] [class*="badge"] {
+    background: linear-gradient(#ff5a4f, #ff3b30) !important;
+    color: #fff !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    border-radius: 10px !important;
+    padding: 0 5px !important;
+    font: 700 12px/20px var(--font-primary) !important;
+    box-shadow: 0 0 0 2px hsl(0 0% 0% / .55), 0 2px 6px hsl(0 0% 0% / .35) !important;
+    animation: iosBadge .35s cubic-bezier(.2,.9,.3,1.5);
+}
+@keyframes iosBadge { from { transform: scale(0); } to { transform: scale(1); } }
+`;
+
+const TOOLTIP_CSS = `
+[class*="tooltip_"]:not([class*="tooltipPointer"]) {
+    background: hsl(0 0% 18% / .9) !important;
+    backdrop-filter: blur(20px) saturate(1.6);
+    color: #fff !important;
+    border: 1px solid hsl(0 0% 100% / .12) !important;
+    border-radius: 6px !important;
+    padding: 4px 8px !important;
+    font: 500 12px/1.3 var(--font-primary) !important;
+    box-shadow: 0 6px 18px hsl(0 0% 0% / .35) !important;
+    animation: macTip .15s ease-out;
+}
+[class*="tooltip_"] [class*="tooltipContent"], [class*="tooltip_"] * { font-size: 12px !important; }
+[class*="tooltipPointer"] { display: none !important; }
+@keyframes macTip { from { opacity: 0; } to { opacity: 1; } }
+`;
+
+const SHEET_CSS = `
+.apple-sheet {
+    position: fixed !important;
+    top: 34px !important;
+    left: 50% !important;
+    margin: 0 !important;
+    transform: translateX(-50%);
+    border-radius: 0 0 14px 14px !important;
+    box-shadow: 0 24px 60px hsl(0 0% 0% / .55), inset 0 1px 0 hsl(0 0% 100% / .08) !important;
+    animation: appleSheet .38s cubic-bezier(.2,.9,.3,1) both !important;
+}
+@keyframes appleSheet {
+    from { transform: translate(-50%, -110%); opacity: .4; }
+    to   { transform: translate(-50%, 0); opacity: 1; }
+}
+`;
+
+/** small dialogs (confirmations, prompts) become sheets; big ones and image viewers stay as they are */
+function markSheets(root: ParentNode) {
+    root.querySelectorAll<HTMLElement>('[role="dialog"]:not(.apple-sheet), [role="alertdialog"]:not(.apple-sheet)').forEach(d => {
+        if (d.dataset.appleChecked) return;
+        const r = d.getBoundingClientRect();
+        if (r.width === 0) return; // not laid out yet, try again on the next change
+        d.dataset.appleChecked = "1";
+        if (d.querySelector("video, [class*='imageWrapper'], [class*='carousel'], [class*='mediaViewer']")) return;
+        if (d.closest('[class*="popout"], [id^="popout_"]')) return;
+        if (r.width > 620 || r.height > window.innerHeight * 0.8) return;
+        d.classList.add("apple-sheet");
+    });
+}
+
+export function startIosIcons() {
+    return addStyle(ICONS_CSS);
+}
+
+export function startMacTooltips() {
+    return addStyle(TOOLTIP_CSS);
+}
+
+export function startSheets() {
+    const remove = addStyle(SHEET_CSS);
+    const obs = new MutationObserver(muts => {
+        for (const m of muts) m.addedNodes.forEach(n => {
+            if (!(n instanceof HTMLElement) || !n.closest('[class*="layerContainer"]')) return;
+            requestAnimationFrame(() => markSheets(n.parentElement ?? n));
+        });
+    });
+    const layers = document.querySelector('[class*="layerContainer"]')?.parentElement ?? document.body;
+    obs.observe(layers, { childList: true, subtree: true });
+    return () => { obs.disconnect(); remove(); };
+}

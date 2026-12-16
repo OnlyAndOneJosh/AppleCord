@@ -140,6 +140,24 @@ export const settings = definePluginSettings({
         default: true,
         restartNeeded: true
     },
+    iosIcons: {
+        type: OptionType.BOOLEAN,
+        description: "Server icons as iOS app icons (squircle) with a red iOS badge",
+        default: true,
+        restartNeeded: true
+    },
+    macTooltips: {
+        type: OptionType.BOOLEAN,
+        description: "macOS-style tooltips",
+        default: true,
+        restartNeeded: true
+    },
+    sheets: {
+        type: OptionType.BOOLEAN,
+        description: "Small dialogs slide down from the top like macOS sheets",
+        default: true,
+        restartNeeded: true
+    },
     /* ---- Sounds tab (hidden here, shown in Settings → Sounds) ---- */
     soundVolume: {
         type: OptionType.SLIDER,

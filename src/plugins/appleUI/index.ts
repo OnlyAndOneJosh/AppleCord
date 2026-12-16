@@ -18,6 +18,7 @@
 import SettingsPlugin from "@plugins/_core/settings";
 import definePlugin from "@utils/types";
 import { refreshControlCenter, startControlCenter, toggleFocus, onFocusChange } from "./controlCenter";
+import { startIosIcons, startMacTooltips, startSheets } from "./iosLook";
 import { startLaunchpad } from "./launchpad";
 import { startMenuBar } from "./menuBar";
 import { confetti, isConfetti, isSlam, slam, startEffects, startTapbacks } from "./messageExtras";
@@ -176,9 +177,9 @@ const CSS_BANNER = `
 }
 .apple-banner .ab-reply {
     margin-left: auto; margin-right: 6px; border: none; border-radius: 8px; padding: 1px 8px;
-    background: hsl(0 0% 100% / .14); color: #fff; font-size: 11px; cursor: pointer; opacity: 0; transition: opacity .15s;
+    background: hsl(0 0% 100% / .14); color: #fff; font-size: 11px; cursor: pointer; transition: background .15s;
 }
-.apple-banner:hover .ab-reply { opacity: 1; }
+.apple-banner .ab-reply:hover { background: #0a84ff; }
 .apple-banner .ab-reply-row { display: flex; gap: 6px; margin-top: 8px; }
 .apple-banner .ab-reply-row input {
     flex: 1; min-width: 0; border-radius: 14px; border: 1px solid hsl(0 0% 100% / .15);
@@ -513,7 +514,7 @@ function showBanner(message: any, channel: any) {
             const doSend = () => {
                 const textValue = input.value.trim();
                 if (!textValue) return;
-                sendMessage(channel?.id ?? message.channel_id, { content: textValue });
+                sendMessage(channel?.id ?? message.channel_id, { content: textValue }, false);
                 playSound("sent");
                 row.replaceChildren(Object.assign(document.createElement("span"), { textContent: "Sent ✓" }));
                 setTimeout(close, 900);
@@ -942,6 +943,9 @@ export default definePlugin({
         if (s.tapbacks) cleanups.push(startTapbacks());
         if (s.effects) cleanups.push(startEffects());
         if (s.systemSettings) cleanups.push(startSystemSettings());
+        if (s.iosIcons) cleanups.push(startIosIcons());
+        if (s.macTooltips) cleanups.push(startMacTooltips());
+        if (s.sheets) cleanups.push(startSheets());
     },
 
     stop() {
