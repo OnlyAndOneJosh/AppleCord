@@ -65,6 +65,13 @@ AppleCord updates itself from this repository. The same installer can also **Upd
 
 Windows may show "Windows protected your PC" because the installer is not code-signed. Click **More info → Run anyway**.
 
+### "My antivirus says it's a virus"
+
+A few antivirus engines flag the installer. These are **false positives**: the detections are generic machine-learning guesses (names like `MachineLearning/Anomalous`, `ML:MSIL/Generic`, `Suspicious.low.ml.score`), not a known virus. The installer is a small, unsigned program that downloads files and changes Discord's files - which is exactly what every Discord mod installer (Vencord, BetterDiscord, Equicord) has to do, and they get the same warnings.
+
+- VirusTotal scan of the installer: [view report](https://www.virustotal.com/gui/file/0e159efc3d994100a6303ea07b5bb863c9a721498f5c031b47043510c1a11cc5) - most antivirus engines find nothing.
+- The installer's full source code is in [`installer/AppleCordInstaller.cs`](installer/AppleCordInstaller.cs), and it is built by GitHub Actions from this repository, so you can check exactly what it does.
+
 If you already use Vencord, your settings, themes and plugins carry over.
 
 ## Good to know
