@@ -6,6 +6,7 @@
 
 import definePlugin, { StartAt } from "@utils/types";
 
+import { startDesktopNotifications } from "../appleUI/desktopNotifications";
 import { ICON } from "./icon";
 
 const CSS = `
@@ -48,6 +49,9 @@ export default definePlugin({
     startAt: StartAt.Init,
 
     start() {
+        // swap Windows notifications for macOS banners before Discord's code loads
+        try { startDesktopNotifications(); } catch { }
+
         style = document.createElement("style");
         style.textContent = CSS;
         document.documentElement.appendChild(style);

@@ -425,8 +425,21 @@ function startDelivered() {
 
 /* -------------------------------- Banners -------------------------------- */
 
+/** turns <@123>, <#123>, <:emoji:123> into readable text */
+function readable(text: string) {
+    return text
+        .replace(/<@!?(\d+)>/g, (_m, id) => {
+            const u: any = UserStore.getUser(id);
+            return "@" + (u?.globalName ?? u?.global_name ?? u?.username ?? "someone");
+        })
+        .replace(/<#(\d+)>/g, (_m, id) => "#" + ((ChannelStore.getChannel(id) as any)?.name ?? "channel"))
+        .replace(/<@&(\d+)>/g, "@role")
+        .replace(/<a?:(\w+):\d+>/g, ":$1:")
+        .replace(/<t:(\d+)(?::\w)?>/g, (_m, t) => new Date(Number(t) * 1000).toLocaleString());
+}
+
 function bannerContent(message: any) {
-    let content: string = message.content || "";
+    let content: string = readable(message.content || "");
     if (!content && message.attachments?.length) content = "📎 Attachment";
     if (!content && message.sticker_items?.length) content = "🏷️ Sticker";
     if (!content && message.embeds?.length) content = "🔗 Link";
@@ -944,7 +957,7 @@ export default definePlugin({
             if (i !== -1) SettingsPlugin.customEntries.splice(i, 1);
         });
         cleanups.push(startDiscordSounds());
-        cleanups.push(startDesktopNotifications());
+        startDesktopNotifications(); // normally already done by AppleBoot at startup
 
         // macOS / iMessage extras
         cleanups.push(startControlCenter());

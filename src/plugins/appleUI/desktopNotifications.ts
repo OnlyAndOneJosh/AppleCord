@@ -13,7 +13,12 @@ import { settings } from "./settings";
 
 let Real: typeof Notification | null = null;
 
+/**
+ * Must run as early as possible (AppleBoot calls it at startup), because Discord keeps
+ * its own reference to window.Notification once its code has loaded.
+ */
 export function startDesktopNotifications() {
+    if (Real) return () => { };
     const Native = (VencordNative as any)?.pluginHelpers?.AppleUI as PluginNative<typeof import("./native")> | undefined;
     if (!Native?.showMacNotification || typeof window.Notification !== "function") return () => { };
     const show = Native.showMacNotification;
