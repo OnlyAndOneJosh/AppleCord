@@ -1,5 +1,5 @@
 /*
- * AppleEmojis - Vencord userplugin
+ * AppleEmojis - AppleCord plugin
  * Replaces Discord's default emoji (Twemoji) with Apple emoji
  * in messages, reactions, autocomplete and the emoji picker.
  *

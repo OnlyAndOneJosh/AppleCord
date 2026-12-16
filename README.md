@@ -26,7 +26,7 @@ AppleCord is Vencord with an Apple look and a few extra plugins built in and tur
 **AppleEmojis**
 - Apple emoji everywhere: messages, reactions, autocomplete and the emoji picker
 
-Every feature can be turned off in **Settings → Vencord → Plugins**.
+Every feature can be turned off in **Settings → AppleCord → Plugins**.
 
 ## Install (Windows)
 
@@ -34,7 +34,7 @@ Every feature can be turned off in **Settings → Vencord → Plugins**.
 2. Run it and choose **1**.
 3. Start Discord.
 
-For the see-through window, turn on **Settings → Vencord → Enable window transparency** and restart Discord.
+For the see-through window, turn on **Settings → AppleCord → Enable window transparency** and restart Discord.
 
 AppleCord updates itself from this repository. To remove it, run the installer again and choose **2**.
 

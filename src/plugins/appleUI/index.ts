@@ -1,5 +1,5 @@
 /*
- * AppleUI - Vencord userplugin
+ * AppleUI - AppleCord plugin
  * macOS / iMessage style tweaks for Discord:
  *  - red/yellow/green window buttons on the left
  *  - real Dock magnification for the server list

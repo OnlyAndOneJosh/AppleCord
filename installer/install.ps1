@@ -110,5 +110,5 @@ foreach ($t in $targets) {
 
 Write-Host ""
 Write-Host "  Done! Start Discord - AppleCord is installed." -ForegroundColor Green
-Write-Host "  Tip: Settings > Vencord > Enable window transparency for the see-through look." -ForegroundColor DarkGray
+Write-Host "  Tip: Settings > AppleCord > Enable window transparency for the see-through look." -ForegroundColor DarkGray
 Write-Host ""
