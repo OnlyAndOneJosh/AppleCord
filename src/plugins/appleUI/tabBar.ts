@@ -65,16 +65,35 @@ const ICONS = {
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
 
+/** where you are right now - Discord keeps this in the address, like a website */
 function currentPath() {
+    const p = location.pathname;
+    if (p && p !== "/" && !p.startsWith("/login")) return p;
     const ch = SelectedChannelStore.getChannelId();
     const g = SelectedGuildStore.getGuildId();
     if (!ch) return g ? `/channels/${g}` : "/channels/@me";
     return `/channels/${g ?? "@me"}/${ch}`;
 }
 
+const PAGES: Record<string, [string, string]> = {
+    "message-requests": ["Message Requests", "✉️"],
+    "shop": ["Shop", "🛍️"],
+    "store": ["Nitro", "✨"],
+    "discovery": ["Discover", "🧭"],
+    "guild-discovery": ["Discover", "🧭"],
+    "quest-home": ["Quests", "🎯"],
+    "activities": ["Activities", "🎮"],
+    "library": ["Library", "📚"]
+};
+
 /** name + icon for a path */
 function describe(path: string): { name: string; icon: string; square?: boolean; } {
-    const [, , g, ch] = path.split("/");
+    const parts = path.split("/");
+    if (parts[1] !== "channels") {
+        const [name, icon] = PAGES[parts[1]] ?? [parts[1] ? parts[1][0].toUpperCase() + parts[1].slice(1).replace(/-/g, " ") : "Discord", "💬"];
+        return { name, icon };
+    }
+    const [, , g, ch] = parts;
     if (!ch) {
         if (g === "@me") return { name: "Friends", icon: "👋" };
         const guild: any = GuildStore.getGuild(g);
@@ -215,11 +234,16 @@ export function startTabBar() {
 
     place();
     placeTimer = setInterval(place, 2000);
+    let lastPath = location.pathname;
+    const pathTimer = setInterval(() => {
+        if (location.pathname !== lastPath) { lastPath = location.pathname; onTabNavigate(); }
+    }, 400);
     window.addEventListener("resize", place);
     document.addEventListener("keydown", onKey, true);
 
     return () => {
         clearInterval(placeTimer);
+        clearInterval(pathTimer);
         window.removeEventListener("resize", place);
         document.removeEventListener("keydown", onKey, true);
         root?.remove(); root = null; tabsEl = null;
