@@ -18,6 +18,7 @@ let active = 0;
 let root: HTMLDivElement | null = null;
 let tabsEl: HTMLDivElement | null = null;
 let placeTimer: any = null;
+let switching = false; // true while we move to another tab ourselves
 
 const CSS = `
 #apple-tabbar {
@@ -101,7 +102,11 @@ function save() {
 function go(i: number) {
     active = i;
     const t = tabs[i];
-    if (t && t.path !== currentPath()) NavigationRouter.transitionTo(t.path);
+    if (t && t.path !== currentPath()) {
+        switching = true;
+        NavigationRouter.transitionTo(t.path);
+        setTimeout(() => { switching = false; }, 300);
+    }
     render();
     save();
 }
@@ -114,13 +119,13 @@ function closeTab(i: number) {
     go(active);
 }
 
+/** "+" duplicates the chat you are in, like duplicating a browser tab */
 function newTab() {
-    tabs.splice(active + 1, 0, { path: currentPath() });
+    const path = tabs[active]?.path ?? currentPath();
+    tabs.splice(active + 1, 0, { path });
     active++;
     render();
     save();
-    // open the quick switcher so you can pick where the new tab goes
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", code: "KeyK", ctrlKey: true, bubbles: true, cancelable: true }));
 }
 
 function render() {
@@ -149,11 +154,10 @@ function render() {
 
 /** called when you navigate somewhere: the active tab follows */
 export function onTabNavigate() {
-    if (!root) return;
+    if (!root || switching) return;
     const p = currentPath();
-    const existing = tabs.findIndex(t => t.path === p);
-    if (existing !== -1) active = existing;
-    else if (tabs[active]) tabs[active].path = p;
+    // the tab you are on follows you (it never jumps to another tab with the same chat)
+    if (tabs[active]) tabs[active].path = p;
     else { tabs.push({ path: p }); active = tabs.length - 1; }
     render();
     save();
@@ -194,7 +198,7 @@ export function startTabBar() {
         btn(ICONS.search, "Search (Ctrl+K)", () =>
             document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", code: "KeyK", ctrlKey: true, bubbles: true, cancelable: true }))),
         tabsEl,
-        btn(ICONS.plus, "New Tab (Ctrl+T)", newTab)
+        btn(ICONS.plus, "Duplicate Tab (Ctrl+T)", newTab)
     );
     document.body.appendChild(root);
 
