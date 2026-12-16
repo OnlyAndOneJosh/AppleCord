@@ -21,6 +21,7 @@ import { refreshControlCenter, startControlCenter, toggleFocus, onFocusChange } 
 import { startContactCards, startIosIcons, startMacTooltips, startSheets } from "./iosLook";
 import { startLaunchpad } from "./launchpad";
 import { startMenuBar } from "./menuBar";
+import { onTabNavigate, startTabBar } from "./tabBar";
 import { confetti, isConfetti, isSlam, slam, startEffects, startTapbacks } from "./messageExtras";
 import { pushNotification, startNotificationCenter } from "./notificationCenter";
 import { startDesktopNotifications } from "./desktopNotifications";
@@ -912,7 +913,8 @@ export default definePlugin({
             refreshControlCenter();
         },
         AUDIO_TOGGLE_SELF_DEAF() { islandFlux.AUDIO_TOGGLE_SELF_DEAF(); refreshControlCenter(); },
-        SPOTIFY_PLAYER_STATE(e: any) { onSpotify(e); }
+        SPOTIFY_PLAYER_STATE(e: any) { onSpotify(e); },
+        CHANNEL_SELECT() { setTimeout(onTabNavigate, 0); }
     },
 
     start() {
@@ -965,7 +967,11 @@ export default definePlugin({
         if (s.focus) islandIdle();
         if (s.notificationCenter) cleanups.push(startNotificationCenter());
         if (s.launchpad) cleanups.push(startLaunchpad());
-        if (s.menuBar) cleanups.push(startMenuBar());
+        if (s.menuBar) {
+            const tabsMode = s.menuBarStyle !== "menus";
+            cleanups.push(startMenuBar(!tabsMode));
+            if (tabsMode) cleanups.push(startTabBar());
+        }
         if (s.quickLook) cleanups.push(startQuickLook());
         if (s.tapbacks) cleanups.push(startTapbacks());
         if (s.effects && !perf) cleanups.push(startEffects());

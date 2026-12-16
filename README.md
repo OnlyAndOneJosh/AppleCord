@@ -22,7 +22,7 @@ AppleCord is Vencord with an Apple look and a few extra plugins built in and tur
 - macOS-style notification banners for DMs and mentions
 - Dynamic Island for typing, voice joins/leaves, mute/deafen and Spotify
 - Liquid Glass hover: a light reflection follows your cursor
-- macOS menu bar (AppleCord, File, Edit, View, Window, Help) with a clock
+- Top bar like Discord for Mac: back, forward, search and tabs (Ctrl+T new tab, Ctrl+W close, Ctrl+Tab switch) - or classic macOS menus - with a clock
 - Control Center: Focus, microphone, sound, volume and status
 - Notification Center: past notifications, Now Playing and friends online (click the clock)
 - Launchpad: press **F4** to see all your servers in a big grid

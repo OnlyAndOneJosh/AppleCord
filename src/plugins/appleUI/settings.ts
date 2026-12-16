@@ -106,8 +106,17 @@ export const settings = definePluginSettings({
     },
     menuBar: {
         type: OptionType.BOOLEAN,
-        description: "macOS menu bar at the top (AppleCord, File, Edit, View, Window, Help + clock)",
+        description: "Top bar next to the traffic lights (with Control Center and clock on the right)",
         default: true,
+        restartNeeded: true
+    },
+    menuBarStyle: {
+        type: OptionType.SELECT,
+        description: "What the top bar shows on the left",
+        options: [
+            { label: "Tabs like Discord for Mac (back, forward, search, tabs)", value: "tabs", default: true },
+            { label: "macOS menus (AppleCord, File, Edit, View, Window, Help)", value: "menus" }
+        ],
         restartNeeded: true
     },
     launchpad: {

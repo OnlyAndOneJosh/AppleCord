@@ -172,11 +172,12 @@ function updateClock(c: HTMLElement) {
         + "  " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-export function startMenuBar() {
+export function startMenuBar(showMenus = true) {
     const remove = addStyle(CSS);
 
     bar = el("div");
     bar.id = "apple-menubar";
+    if (!showMenus) bar.style.display = "none";
     for (const name of Object.keys(menus())) {
         const t = el("div", "mb-title" + (name === "AppleCord" ? " app" : ""), name);
         t.onmousedown = e => { e.stopPropagation(); openTitle === t ? closeMenu() : showMenu(t, name); };
