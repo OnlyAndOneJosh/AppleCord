@@ -9,6 +9,7 @@ on:
             - scripts/build/**
             - package.json
             - pnpm-lock.yaml
+            - installer/**
     workflow_dispatch:
 env:
     FORCE_COLOR: true
@@ -52,7 +53,7 @@ jobs:
 
                   # hidden release with the update files
                   if ! gh release view build >/dev/null 2>&1; then
-                      gh release create build --prerelease --title "AppleCord build $HASH" --notes "Update files used by the AppleCord installer and updater. You don't need to download anything here - use AppleCord-Installer.bat from the latest release."
+                      gh release create build --prerelease --title "AppleCord build $HASH" --notes "Update files used by the AppleCord installer and updater. You don't need to download anything here - use AppleCord-Installer.exe from the latest release."
                   fi
                   gh release upload build --clobber dist/patcher.js dist/preload.js dist/renderer.js dist/renderer.css
                   gh release edit build --prerelease --title "AppleCord build $HASH"
@@ -62,13 +63,36 @@ jobs:
                       gh release create devbuild --title "AppleCord" --notes "x" --latest
                   fi
                   for a in $(gh release view devbuild --json assets -q '.assets[].name'); do
-                      if [ "$a" != "AppleCord-Installer.bat" ]; then gh release delete-asset devbuild "$a" -y; fi
+                      if [ "$a" != "AppleCord-Installer.exe" ]; then gh release delete-asset devbuild "$a" -y; fi
                   done
-                  gh release upload devbuild --clobber installer/AppleCord-Installer.bat
                   printf '%s\n\n%s\n\n%s\n' \
                       "Apple / macOS style Discord, based on Vencord." \
-                      "**Install:** download **AppleCord-Installer.bat**, run it and choose **1**. Choose **2** to uninstall." \
+                      "**Install:** download **AppleCord-Installer.exe**, run it and press **Install**. The same app updates or uninstalls AppleCord." \
                       "AppleCord updates itself automatically." > notes.md
                   gh release edit devbuild --latest --title "AppleCord" --notes-file notes.md
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    Installer:
+        needs: Build
+        runs-on: windows-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - name: Build AppleCord-Installer.exe
+              shell: pwsh
+              run: |
+                  $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+                  & $csc /nologo /target:winexe /optimize+ /out:AppleCord-Installer.exe `
+                      /win32icon:installer\applecord.ico `
+                      /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll `
+                      installer\AppleCordInstaller.cs
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+            - name: Upload installer to the public release
+              shell: pwsh
+              run: gh release upload devbuild --clobber AppleCord-Installer.exe
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

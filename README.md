@@ -30,13 +30,13 @@ Every feature can be turned off in **Settings → AppleCord → Plugins**.
 
 ## Install (Windows)
 
-1. Download **AppleCord-Installer.bat** from the [latest release](https://github.com/OnlyAndOneJosh/AppleCord/releases/latest).
-2. Run it and choose **1**.
-3. Start Discord.
+1. Download **AppleCord-Installer.exe** from the [latest release](https://github.com/OnlyAndOneJosh/AppleCord/releases/latest).
+2. Run it and press **Install**. It finds Discord, closes it, installs AppleCord and starts Discord again.
+3. For the see-through window, turn on **Settings → AppleCord → Enable window transparency** and restart Discord.
 
-For the see-through window, turn on **Settings → AppleCord → Enable window transparency** and restart Discord.
+AppleCord updates itself from this repository. The same installer can also **Update / Repair** or **Uninstall** AppleCord.
 
-AppleCord updates itself from this repository. To remove it, run the installer again and choose **2**.
+Windows may show "Windows protected your PC" because the installer is not code-signed. Click **More info → Run anyway**.
 
 If you already use Vencord, your settings, themes and plugins carry over.
 
