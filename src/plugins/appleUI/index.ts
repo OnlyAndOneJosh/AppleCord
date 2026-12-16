@@ -33,7 +33,7 @@ import { playBannerSound, playSound } from "./sounds";
 import { startSystemSettings } from "./systemSettings";
 import { addStyle, avatarUrl, onAdded, shared } from "./util";
 import { sendMessage } from "@utils/discord";
-import { ChannelStore, MessageStore, NavigationRouter, SelectedChannelStore, UserStore, VoiceStateStore } from "@webpack/common";
+import { ChannelStore, GuildStore, MessageStore, NavigationRouter, SelectedChannelStore, UserStore, VoiceStateStore } from "@webpack/common";
 
 
 /* ---------------------------------- CSS ---------------------------------- */
@@ -223,6 +223,11 @@ const CSS_ISLAND = `
 }
 #apple-island.hidden { opacity: 0; transform: translateX(-50%) scale(.4); }
 #apple-island.open { width: 340px; height: 44px; border-radius: 24px; pointer-events: auto; }
+#apple-island.open.live { width: 290px; height: 36px; border-radius: 20px; cursor: pointer; }
+#apple-island.live .ai-left { width: 24px; height: 24px; font-size: 14px; }
+#apple-island.live .ai-title { font-size: 12px; }
+#apple-island.live .ai-sub { font-size: 10px; }
+#apple-island .ai-timer { font: 600 12px var(--font-primary); color: #30d158; font-variant-numeric: tabular-nums; }
 #apple-island .ai-left { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; object-fit: cover;
     display: flex; align-items: center; justify-content: center; font-size: 16px; }
 #apple-island .ai-left.square { border-radius: 7px; }
@@ -630,7 +635,7 @@ interface IslandContent {
     square?: boolean;        // square (album cover)
     title: string;
     sub?: string;
-    right?: "dots" | "wave" | { color: string; };
+    right?: "dots" | "wave" | { color: string; } | { timer: number; };
     time?: number;
     onClick?: () => void;
 }
@@ -648,12 +653,67 @@ function islandIdle() {
         return;
     }
     islandEl.classList.remove("focus");
+
+    // something still going on (call, music)? keep showing it
+    const live = liveActivity();
+    if (live) {
+        renderIsland(live);
+        islandEl.classList.add("live");
+        requestAnimationFrame(() => islandEl?.classList.add("open"));
+        return;
+    }
+    islandEl.classList.remove("live");
+    islandEl.replaceChildren();
     if (!settings.store.islandAlwaysVisible) islandEl.classList.add("hidden");
+    else islandEl.classList.remove("hidden");
 }
 
-function showIsland(c: IslandContent, evenInFocus = false) {
+/* ---- live activities: what stays in the island while it is happening ---- */
+
+let callStart: number | null = null;
+let musicPlaying = false;
+let liveTimer: any = null;
+
+function formatDuration(ms: number) {
+    const sec = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, ss = sec % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(ss).padStart(2, "0");
+}
+
+function liveActivity(): IslandContent | null {
+    const vc = SelectedChannelStore.getVoiceChannelId();
+    if (vc) {
+        callStart ??= Date.now();
+        const ch: any = ChannelStore.getChannel(vc);
+        const guild = ch?.guild_id ? (GuildStore.getGuild(ch.guild_id) as any)?.name : null;
+        const isDmCall = ch && (ch.type === 1 || ch.type === 3);
+        const who = isDmCall && ch.type === 1 ? userName(ch.recipients?.[0]) : null;
+        return {
+            left: "📞",
+            title: who ?? (ch?.name || "Voice"),
+            sub: isDmCall ? "Call" : (guild ?? "Voice channel"),
+            right: { timer: callStart },
+            onClick: () => ch && NavigationRouter.transitionTo(`/channels/${ch.guild_id ?? "@me"}/${ch.id}`)
+        };
+    }
+    callStart = null;
+    const t = shared.lastTrack;
+    if (musicPlaying && t) {
+        return { left: t.art ?? "🎵", square: !!t.art, title: t.name, sub: t.artists, right: "wave" };
+    }
+    return null;
+}
+
+/** call this when a call or the music starts/stops */
+function refreshLive() {
     if (!islandEl) return;
-    if (settings.store.focus && !evenInFocus) return;
+    // don't cut a short notice that is still on screen
+    if (islandEl.classList.contains("open") && !islandEl.classList.contains("live")) return;
+    islandIdle();
+}
+
+function renderIsland(c: IslandContent) {
+    if (!islandEl) return;
     islandEl.classList.remove("focus");
     islandEl.replaceChildren();
 
@@ -686,6 +746,12 @@ function showIsland(c: IslandContent, evenInFocus = false) {
     if (c.right === "dots" || c.right === "wave") {
         right.classList.add(c.right);
         for (let i = 0; i < (c.right === "wave" ? 4 : 3); i++) right.appendChild(document.createElement("i"));
+    } else if (c.right && "timer" in c.right) {
+        const tm = document.createElement("span");
+        tm.className = "ai-timer";
+        tm.dataset.start = String(c.right.timer);
+        tm.textContent = formatDuration(Date.now() - c.right.timer);
+        right.appendChild(tm);
     } else if (c.right) {
         const d = document.createElement("span");
         d.className = "dot";
@@ -696,6 +762,13 @@ function showIsland(c: IslandContent, evenInFocus = false) {
     islandEl.append(left, text, right);
     islandEl.onclick = c.onClick ? () => { c.onClick!(); islandIdle(); } : null;
     islandEl.classList.remove("hidden");
+}
+
+function showIsland(c: IslandContent, evenInFocus = false) {
+    if (!islandEl) return;
+    if (settings.store.focus && !evenInFocus) return;
+    islandEl.classList.remove("live");
+    renderIsland(c);
     // next frame, so the expand animation plays
     requestAnimationFrame(() => islandEl?.classList.add("open"));
 
@@ -711,8 +784,14 @@ function userName(id: string) {
 function startIsland() {
     islandEl = document.createElement("div");
     islandEl.id = "apple-island";
-    if (!settings.store.islandAlwaysVisible) islandEl.classList.add("hidden");
+    liveTimer = setInterval(() => {
+        islandEl?.querySelectorAll<HTMLElement>(".ai-timer").forEach(tm => {
+            tm.textContent = formatDuration(Date.now() - Number(tm.dataset.start));
+        });
+    }, 1000);
+    cleanups.push(() => clearInterval(liveTimer));
     document.body.appendChild(islandEl);
+    islandIdle(); // shows a call or music that is already going on
     cleanups.push(() => clearTimeout(islandTimer));
 }
 
@@ -799,12 +878,18 @@ const islandFlux = {
 let lastTrackId: string | null = null;
 function onSpotify(e: any) {
     const track = e?.track;
-    if (!islandEl) {
-        if (track && e.isPlaying) shared.lastTrack = { name: track.name ?? "Spotify", artists: track.artists?.map((a: any) => a.name).join(", ") ?? "", art: track.album?.image?.url ?? track.album?.images?.[0]?.url };
+    const wasPlaying = musicPlaying;
+    musicPlaying = !!(track && e?.isPlaying);
+    if (track && e.isPlaying) shared.lastTrack = { name: track.name ?? "Spotify", artists: track.artists?.map((a: any) => a.name).join(", ") ?? "", art: track.album?.image?.url ?? track.album?.images?.[0]?.url };
+    if (!islandEl) return;
+    if (!track || !e.isPlaying) {
+        if (wasPlaying) refreshLive(); // paused or stopped
         return;
     }
-    if (!track || !e.isPlaying) return;
-    if (track.id === lastTrackId) return;
+    if (track.id === lastTrackId) {
+        if (!wasPlaying) refreshLive(); // resumed
+        return;
+    }
     lastTrackId = track.id;
     const art = track.album?.image?.url ?? track.album?.images?.[0]?.url;
     shared.lastTrack = { name: track.name ?? "Spotify", artists: track.artists?.map((a: any) => a.name).join(", ") ?? "", art };
@@ -904,7 +989,11 @@ export default definePlugin({
             onMessageCreate(e);
         },
         TYPING_START(e: any) { islandFlux.TYPING_START(e); },
-        VOICE_STATE_UPDATES(e: any) { islandFlux.VOICE_STATE_UPDATES(e); },
+        VOICE_STATE_UPDATES(e: any) {
+            islandFlux.VOICE_STATE_UPDATES(e);
+            const me = UserStore.getCurrentUser()?.id;
+            if (e?.voiceStates?.some((v: any) => v.userId === me)) setTimeout(refreshLive, 50);
+        },
         AUDIO_TOGGLE_SELF_MUTE() {
             const chanId = SelectedChannelStore.getVoiceChannelId();
             const st: any = chanId && VoiceStateStore.getVoiceStateForChannel(chanId);

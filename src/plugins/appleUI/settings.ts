@@ -62,8 +62,8 @@ export const settings = definePluginSettings({
     },
     islandAlwaysVisible: {
         type: OptionType.BOOLEAN,
-        description: "Always show the Dynamic Island (turn off to only show it when something happens)",
-        default: true,
+        description: "Always show the Dynamic Island, even when nothing is going on (calls and music always stay)",
+        default: false,
         restartNeeded: true
     },
     liquidGlass: {
