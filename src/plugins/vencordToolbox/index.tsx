@@ -79,7 +79,6 @@ function VencordPopoutButton() {
 
 export default definePlugin({
     name: "VencordToolbox",
-    hidden: true,
     description: "Adds a button to the titlebar that houses Vencord quick actions",
     tags: ["Utility", "Developers"],
     authors: [Devs.Ven, Devs.AutumnVN],

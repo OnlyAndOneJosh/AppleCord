@@ -95,7 +95,7 @@ Everything is in **Settings → AppleCord → Sounds**. All sounds are made by A
 
 ---
 
-## 🧩 Included plugins
+## 🧩 Plugins turned on by default
 
 | Plugin | From | What it does |
 |---|:---:|---|
@@ -112,6 +112,10 @@ Everything is in **Settings → AppleCord → Sounds**. All sounds are made by A
 | CrashHandler · ThemeAttributes | Vencord | Stability and theming helpers |
 
 Every feature can be turned off in **Settings → AppleCord → Plugins**.
+
+> [!TIP]
+> **All other Vencord plugins are included too** (about 150) – they are just off by default.
+> Coming from Vencord? The plugins you had turned on stay on. Turn on more in **Settings → AppleCord → Plugins**.
 
 ---
 
