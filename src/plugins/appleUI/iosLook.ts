@@ -9,7 +9,13 @@ import { addStyle } from "./util";
 
 const ICONS_CSS = `
 /* squircle app icons (iOS uses ~22% corner radius) */
-[data-list-item-id^="guildsnav___"] foreignObject { mask: none !important; }
+/* Discord cuts a hole in the icon for the badge with an SVG mask - remove it,
+   the badge now sits on top of the icon instead */
+[class*="guilds"] foreignObject,
+[class*="guilds"] svg [mask],
+[data-list-item-id^="guildsnav___"] foreignObject { mask: none !important; -webkit-mask: none !important; }
+[class*="guilds"] foreignObject > div,
+[class*="guilds"] foreignObject img,
 [data-list-item-id^="guildsnav___"] img,
 [data-list-item-id^="guildsnav___"] [class*="childWrapper"],
 [data-list-item-id^="guildsnav___"] [class*="icon_"],
@@ -30,8 +36,8 @@ const ICONS_CSS = `
 /* red iOS badge in the top-right corner */
 [class*="listItem"] [class*="lowerBadge"],
 [class*="listItem"] [class*="upperBadge"]:has([class*="numberBadge"]) {
-    top: -5px !important;
-    right: -5px !important;
+    top: -3px !important;
+    right: -3px !important;
     bottom: auto !important;
     left: auto !important;
     pointer-events: none;
@@ -40,12 +46,12 @@ const ICONS_CSS = `
 [class*="listItem"] [class*="lowerBadge"] [class*="badge"] {
     background: linear-gradient(#ff5a4f, #ff3b30) !important;
     color: #fff !important;
-    min-width: 20px !important;
-    height: 20px !important;
-    border-radius: 10px !important;
-    padding: 0 5px !important;
-    font: 700 12px/20px var(--font-primary) !important;
-    box-shadow: 0 0 0 2px hsl(0 0% 0% / .55), 0 2px 6px hsl(0 0% 0% / .35) !important;
+    min-width: 15px !important;
+    height: 15px !important;
+    border-radius: 8px !important;
+    padding: 0 4px !important;
+    font: 700 10px/15px var(--font-primary) !important;
+    box-shadow: 0 1px 3px hsl(0 0% 0% / .4) !important;
     animation: iosBadge .35s cubic-bezier(.2,.9,.3,1.5);
 }
 @keyframes iosBadge { from { transform: scale(0); } to { transform: scale(1); } }
