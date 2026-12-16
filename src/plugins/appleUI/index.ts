@@ -29,7 +29,7 @@ import SoundsTab, { SpeakerIcon } from "./SoundsTab";
 import { settings } from "./settings";
 import { playBannerSound, playSound } from "./sounds";
 import { startSystemSettings } from "./systemSettings";
-import { avatarUrl, shared } from "./util";
+import { addStyle, avatarUrl, onAdded, shared } from "./util";
 import { sendMessage } from "@utils/discord";
 import { ChannelStore, MessageStore, NavigationRouter, SelectedChannelStore, UserStore, VoiceStateStore } from "@webpack/common";
 
@@ -268,12 +268,26 @@ const CSS_GLASS = `
 #apple-glass.press { transition: opacity .1s; opacity: .6; }
 `;
 
+const CSS_PERF = `
+body.apple-perf *, body.apple-perf *::before, body.apple-perf *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+}
+/* glass panels get a solid dark background instead of blur */
+body.apple-perf #apple-nc, body.apple-perf #apple-cc, body.apple-perf #apple-menu,
+body.apple-perf .apple-banner, body.apple-perf .apple-contact, body.apple-perf #apple-lp {
+    background: hsl(0 0% 12% / .96) !important;
+}
+`;
+
 /* -------------------------------- Helpers -------------------------------- */
 
 let styleEl: HTMLStyleElement | null = null;
 let trafficEl: HTMLDivElement | null = null;
 let bannerBox: HTMLDivElement | null = null;
-let observer: MutationObserver | null = null;
 const cleanups: (() => void)[] = [];
 
 function native(): any {
@@ -400,17 +414,10 @@ function updateDelivered() {
 }
 
 function startDelivered() {
-    let queued = false;
-    observer = new MutationObserver(() => {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => { queued = false; updateDelivered(); });
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    const off = onAdded(() => updateDelivered());
     updateDelivered();
     cleanups.push(() => {
-        observer?.disconnect();
-        observer = null;
+        off();
         document.querySelectorAll(".apple-delivered").forEach(el => el.remove());
     });
 }
@@ -588,16 +595,13 @@ function animateIfFresh(li: HTMLElement) {
 }
 
 function startMsgAnim() {
-    const obs = new MutationObserver(muts => {
+    cleanups.push(onAdded(nodes => {
         if (!freshIds.size) return;
-        for (const m of muts) m.addedNodes.forEach(n => {
-            if (!(n instanceof HTMLElement)) return;
+        for (const n of nodes) {
             if (n.matches('li[id^="chat-messages-"]')) animateIfFresh(n);
             else n.querySelectorAll?.<HTMLElement>('li[id^="chat-messages-"]').forEach(animateIfFresh);
-        });
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
-    cleanups.push(() => obs.disconnect());
+        }
+    }));
 }
 
 /* ----------------------------- Dynamic Island ----------------------------- */
@@ -899,6 +903,7 @@ export default definePlugin({
 
     start() {
         const s = settings.store;
+        const perf = !!s.performanceMode;
         let css = CSS_BANNER;
         if (s.trafficLights) css += CSS_TRAFFIC;
         if (s.dock) css += CSS_DOCK;
@@ -916,11 +921,18 @@ export default definePlugin({
         document.head.appendChild(styleEl);
 
         if (s.trafficLights) startTraffic();
-        if (s.dock) startDock();
+        if (s.dock && !perf) startDock();
         if (s.delivered) startDelivered();
-        if (s.messageAnim || s.effects) startMsgAnim();
+        if ((s.messageAnim || s.effects) && !perf) startMsgAnim();
         if (s.island) startIsland();
-        if (s.liquidGlass) startGlass();
+        if (s.liquidGlass && !perf) startGlass();
+
+        // Performance mode: no blur and no animations anywhere
+        if (perf) {
+            document.body.classList.add("apple-perf");
+            cleanups.push(addStyle(CSS_PERF));
+            cleanups.push(() => document.body.classList.remove("apple-perf"));
+        }
 
         // Settings → Sounds tab
         if (!SettingsPlugin.customEntries.some(e => e.key === "applecord_sounds")) {
@@ -941,7 +953,7 @@ export default definePlugin({
         if (s.menuBar) cleanups.push(startMenuBar());
         if (s.quickLook) cleanups.push(startQuickLook());
         if (s.tapbacks) cleanups.push(startTapbacks());
-        if (s.effects) cleanups.push(startEffects());
+        if (s.effects && !perf) cleanups.push(startEffects());
         if (s.systemSettings) cleanups.push(startSystemSettings());
         if (s.iosIcons) cleanups.push(startIosIcons());
         if (s.macTooltips) cleanups.push(startMacTooltips());

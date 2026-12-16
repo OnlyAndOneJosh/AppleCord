@@ -164,6 +164,12 @@ export const settings = definePluginSettings({
         default: true,
         restartNeeded: true
     },
+    performanceMode: {
+        type: OptionType.BOOLEAN,
+        description: "Performance mode: turns off blur, animations, Liquid Glass, Dock and message effects so Discord uses less CPU/GPU",
+        default: false,
+        restartNeeded: true
+    },
     /* ---- Sounds tab (hidden here, shown in Settings → Sounds) ---- */
     soundVolume: {
         type: OptionType.SLIDER,

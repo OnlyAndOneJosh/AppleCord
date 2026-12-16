@@ -5,7 +5,7 @@
  *  - dialogs ("Are you sure?") slide down from the top like macOS sheets
  */
 
-import { addStyle } from "./util";
+import { addStyle, onAdded } from "./util";
 
 const ICONS_CSS = `
 /* squircle app icons (iOS uses ~22% corner radius) */
@@ -115,15 +115,10 @@ export function startMacTooltips() {
 
 export function startSheets() {
     const remove = addStyle(SHEET_CSS);
-    const obs = new MutationObserver(muts => {
-        for (const m of muts) m.addedNodes.forEach(n => {
-            if (!(n instanceof HTMLElement) || !n.closest('[class*="layerContainer"]')) return;
-            requestAnimationFrame(() => markSheets(n.parentElement ?? n));
-        });
+    const off = onAdded(nodes => {
+        for (const n of nodes) if (n.closest('[class*="layerContainer"]')) markSheets(n.parentElement ?? n);
     });
-    const layers = document.querySelector('[class*="layerContainer"]')?.parentElement ?? document.body;
-    obs.observe(layers, { childList: true, subtree: true });
-    return () => { obs.disconnect(); remove(); };
+    return () => { off(); remove(); };
 }
 
 /* ------------------------- profiles as iOS contact cards ------------------------- */
@@ -218,15 +213,16 @@ function markContacts(root: ParentNode) {
 
 export function startContactCards() {
     const remove = addStyle(CONTACT_CSS);
-    const obs = new MutationObserver(muts => {
-        for (const m of muts) m.addedNodes.forEach(n => {
-            if (!(n instanceof HTMLElement) || !n.closest('[class*="layerContainer"]')) return;
-            requestAnimationFrame(() => markContacts(n.closest('[class*="layerContainer"]') ?? n));
-        });
+    const off = onAdded(nodes => {
+        const layers = new Set<HTMLElement>();
+        for (const n of nodes) {
+            const l = n.closest<HTMLElement>('[class*="layerContainer"]');
+            if (l) layers.add(l);
+        }
+        layers.forEach(markContacts);
     });
-    obs.observe(document.body, { childList: true, subtree: true });
     return () => {
-        obs.disconnect();
+        off();
         document.querySelectorAll(".apple-contact").forEach(e => e.classList.remove("apple-contact"));
         remove();
     };

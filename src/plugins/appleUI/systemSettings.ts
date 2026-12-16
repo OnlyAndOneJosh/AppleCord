@@ -3,7 +3,7 @@
  * every entry gets a colored rounded-square icon, the selected one a blue pill.
  */
 
-import { addStyle } from "./util";
+import { addStyle, onAdded } from "./util";
 
 // label (lower case, start of the text) -> icon color
 const COLORS: [RegExp, string][] = [
@@ -101,13 +101,12 @@ function scan() {
 
 export function startSystemSettings() {
     const remove = addStyle(CSS);
-    let queued = false;
-    const obs = new MutationObserver(() => {
-        if (queued) return;
-        queued = true;
-        setTimeout(() => { queued = false; scan(); }, 150);
+    let timer: any = null;
+    // only scan when something that looks like a settings screen changes
+    const off = onAdded(nodes => {
+        if (timer || !nodes.some(n => n.closest('[class*="layer"], [class*="sidebar"], [class*="standardSidebar"]'))) return;
+        timer = setTimeout(() => { timer = null; scan(); }, 150);
     });
-    obs.observe(document.body, { childList: true, subtree: true });
     scan();
-    return () => { obs.disconnect(); remove(); };
+    return () => { off(); clearTimeout(timer); remove(); };
 }

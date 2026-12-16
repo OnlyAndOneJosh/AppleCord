@@ -82,3 +82,45 @@ export const GLASS = `
     color: #fff;
     font-family: var(--font-primary);
 `;
+
+/* ---------------------------------------------------------------------------
+ * One shared MutationObserver for every feature.
+ * Instead of 5 observers each scanning every DOM change, added elements are
+ * collected and handed to all features once per frame.
+ * ------------------------------------------------------------------------- */
+
+type AddedListener = (nodes: HTMLElement[]) => void;
+const addedListeners = new Set<AddedListener>();
+let hub: MutationObserver | null = null;
+let pending: HTMLElement[] = [];
+let flushQueued = false;
+
+function flushAdded() {
+    flushQueued = false;
+    const nodes = pending;
+    pending = [];
+    if (!nodes.length) return;
+    addedListeners.forEach(fn => { try { fn(nodes); } catch { } });
+}
+
+export function onAdded(fn: AddedListener) {
+    addedListeners.add(fn);
+    if (!hub) {
+        hub = new MutationObserver(muts => {
+            for (const m of muts) m.addedNodes.forEach(n => { if (n instanceof HTMLElement) pending.push(n); });
+            if (pending.length && !flushQueued) {
+                flushQueued = true;
+                requestAnimationFrame(flushAdded);
+            }
+        });
+        hub.observe(document.body, { childList: true, subtree: true });
+    }
+    return () => {
+        addedListeners.delete(fn);
+        if (!addedListeners.size && hub) {
+            hub.disconnect();
+            hub = null;
+            pending = [];
+        }
+    };
+}
