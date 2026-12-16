@@ -20,6 +20,13 @@ let clockTimer: any = null;
 let placeTimer: any = null;
 
 const CSS = `
+/* Discord's own back / forward arrows in the title bar sit under the traffic lights - hide them,
+   AppleCord's top bar has its own */
+[class*="bar_"] [aria-label="Back"], [class*="bar_"] [aria-label="Forward"],
+[class*="titleBar"] [aria-label="Back"], [class*="titleBar"] [aria-label="Forward"],
+[class*="leading_"] [aria-label="Back"], [class*="leading_"] [aria-label="Forward"] {
+    display: none !important;
+}
 #apple-menubar, #apple-menuright {
     position: fixed; z-index: 100001; height: 22px;
     display: flex; align-items: center; gap: 2px;
