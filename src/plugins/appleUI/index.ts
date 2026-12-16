@@ -15,87 +15,20 @@
  * Part of AppleCord
  */
 
-import { definePluginSettings } from "@api/Settings";
-import definePlugin, { OptionType } from "@utils/types";
+import definePlugin from "@utils/types";
+import { refreshControlCenter, startControlCenter, toggleFocus, onFocusChange } from "./controlCenter";
+import { startLaunchpad } from "./launchpad";
+import { startMenuBar } from "./menuBar";
+import { confetti, isConfetti, isSlam, slam, startEffects, startTapbacks } from "./messageExtras";
+import { pushNotification, startNotificationCenter } from "./notificationCenter";
+import { startQuickLook } from "./quickLook";
+import { settings } from "./settings";
+import { playBannerSound, playSound } from "./sounds";
+import { startSystemSettings } from "./systemSettings";
+import { avatarUrl, shared } from "./util";
+import { sendMessage } from "@utils/discord";
 import { ChannelStore, MessageStore, NavigationRouter, SelectedChannelStore, UserStore, VoiceStateStore } from "@webpack/common";
 
-const settings = definePluginSettings({
-    trafficLights: {
-        type: OptionType.BOOLEAN,
-        description: "🔴🟡🟢 window buttons on the left, like macOS",
-        default: true,
-        restartNeeded: true
-    },
-    dock: {
-        type: OptionType.BOOLEAN,
-        description: "Dock magnification for the server list (neighbors grow too)",
-        default: true,
-        restartNeeded: true
-    },
-    spotlight: {
-        type: OptionType.BOOLEAN,
-        description: "Ctrl+K quick switcher styled like macOS Spotlight",
-        default: true,
-        restartNeeded: true
-    },
-    delivered: {
-        type: OptionType.BOOLEAN,
-        description: "Show \"Delivered\" under your last message in DMs",
-        default: true,
-        restartNeeded: true
-    },
-    typingBubble: {
-        type: OptionType.BOOLEAN,
-        description: "iMessage-style typing bubble",
-        default: true,
-        restartNeeded: true
-    },
-    rightAlign: {
-        type: OptionType.BOOLEAN,
-        description: "Show your own messages on the right (requires the ThemeAttributes plugin)",
-        default: true,
-        restartNeeded: true
-    },
-    banners: {
-        type: OptionType.BOOLEAN,
-        description: "macOS-style notification banners for DMs and mentions (top right)",
-        default: true
-    },
-    bannerSound: {
-        type: OptionType.BOOLEAN,
-        description: "Play a sound when a banner appears",
-        default: true
-    },
-    messageAnim: {
-        type: OptionType.BOOLEAN,
-        description: "New messages slide in from the bottom like iMessage",
-        default: true,
-        restartNeeded: true
-    },
-    island: {
-        type: OptionType.BOOLEAN,
-        description: "Dynamic Island at the top (typing, voice, mute, Spotify)",
-        default: true,
-        restartNeeded: true
-    },
-    islandAlwaysVisible: {
-        type: OptionType.BOOLEAN,
-        description: "Always show the Dynamic Island (otherwise it only appears when something happens)",
-        default: false,
-        restartNeeded: true
-    },
-    liquidGlass: {
-        type: OptionType.BOOLEAN,
-        description: "Liquid Glass hover: a light reflection follows your cursor over buttons",
-        default: true,
-        restartNeeded: true
-    },
-    customSoundUrl: {
-        type: OptionType.STRING,
-        description: "Custom banner sound (link to an .mp3/.wav). Empty = built-in Mac-style \"pop\"",
-        default: ""
-    }
-});
 
 /* ---------------------------------- CSS ---------------------------------- */
 
@@ -238,6 +171,20 @@ const CSS_BANNER = `
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     word-break: break-word;
 }
+.apple-banner .ab-reply {
+    margin-left: auto; margin-right: 6px; border: none; border-radius: 8px; padding: 1px 8px;
+    background: hsl(0 0% 100% / .14); color: #fff; font-size: 11px; cursor: pointer; opacity: 0; transition: opacity .15s;
+}
+.apple-banner:hover .ab-reply { opacity: 1; }
+.apple-banner .ab-reply-row { display: flex; gap: 6px; margin-top: 8px; }
+.apple-banner .ab-reply-row input {
+    flex: 1; min-width: 0; border-radius: 14px; border: 1px solid hsl(0 0% 100% / .15);
+    background: hsl(0 0% 100% / .1); color: #fff; padding: 5px 10px; font-size: 13px; outline: none;
+}
+.apple-banner .ab-reply-row button {
+    width: 28px; height: 28px; border-radius: 50%; border: none; background: #0a84ff; color: #fff; font-weight: 700; cursor: pointer;
+}
+.apple-banner .ab-reply-row span { font-size: 12px; color: #30d158; }
 @keyframes appleIn { from { opacity: 0; transform: translateX(40px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes appleOut { to { opacity: 0; transform: translateX(40px) scale(.96); } }
 `;
@@ -293,6 +240,8 @@ const CSS_ISLAND = `
 #apple-island .wave i:nth-child(4) { animation-delay: .1s; }
 @keyframes aiWave { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
 #apple-island .dot { width: 8px; height: 8px; border-radius: 50%; }
+#apple-island.focus { pointer-events: auto; cursor: pointer; justify-content: center; }
+#apple-island.focus > .ai-focus { opacity: 1; font-size: 13px; }
 `;
 
 const CSS_GLASS = `
@@ -464,50 +413,36 @@ function startDelivered() {
 
 /* -------------------------------- Banners -------------------------------- */
 
-let audioCtx: AudioContext | null = null;
-
-function playPop() {
-    const url = settings.store.customSoundUrl?.trim();
-    if (url) {
-        const a = new Audio(url);
-        a.volume = 0.6;
-        a.play().catch(() => { });
-        return;
-    }
-    // Mac-style "pop" synthesized here (not an Apple sound file)
-    try {
-        audioCtx ??= new AudioContext();
-        const t = audioCtx.currentTime;
-        [[1046.5, 0], [1568, 0.07]].forEach(([f, d]) => {
-            const o = audioCtx!.createOscillator();
-            const g = audioCtx!.createGain();
-            o.type = "sine";
-            o.frequency.setValueAtTime(f, t + d);
-            g.gain.setValueAtTime(0, t + d);
-            g.gain.linearRampToValueAtTime(0.18, t + d + 0.01);
-            g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.35);
-            o.connect(g).connect(audioCtx!.destination);
-            o.start(t + d);
-            o.stop(t + d + 0.4);
-        });
-    } catch { }
-}
-
-function avatarUrl(user: any) {
-    if (user.avatar) return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`;
-    let i = 0;
-    try { i = Number((BigInt(user.id) >> 22n) % 6n); } catch { }
-    return `https://cdn.discordapp.com/embed/avatars/${i}.png`;
+function bannerContent(message: any) {
+    let content: string = message.content || "";
+    if (!content && message.attachments?.length) content = "📎 Attachment";
+    if (!content && message.sticker_items?.length) content = "🏷️ Sticker";
+    if (!content && message.embeds?.length) content = "🔗 Link";
+    return content;
 }
 
 function showBanner(message: any, channel: any) {
+    const author = message.author;
+    const path = `/channels/${channel?.guild_id ?? "@me"}/${channel?.id ?? message.channel_id}`;
+
+    // every notification goes to the Notification Center, even in Focus
+    pushNotification({
+        authorId: author.id,
+        name: author.globalName ?? author.global_name ?? author.username,
+        avatar: avatarUrl(author),
+        where: channel?.guild_id && channel?.name ? `#${channel.name}` : "Direct Message",
+        content: bannerContent(message),
+        path,
+        time: Date.now()
+    });
+    if (settings.store.focus) return;
+
     if (!bannerBox) {
         bannerBox = document.createElement("div");
         bannerBox.id = "apple-banners";
         document.body.appendChild(bannerBox);
     }
 
-    const author = message.author;
     const b = document.createElement("div");
     b.className = "apple-banner";
 
@@ -537,31 +472,66 @@ function showBanner(message: any, channel: any) {
 
     const msg = document.createElement("div");
     msg.className = "ab-msg";
-    let content: string = message.content || "";
-    if (!content && message.attachments?.length) content = "📎 Attachment";
-    if (!content && message.sticker_items?.length) content = "🏷️ Sticker";
-    if (!content && message.embeds?.length) content = "🔗 Link";
+    const content = bannerContent(message);
     msg.textContent = content.length > 160 ? content.slice(0, 160) + "…" : content;
     text.appendChild(msg);
 
     b.append(img, text);
 
+    let closeTimer: any;
     const close = () => {
         if (b.classList.contains("out")) return;
         b.classList.add("out");
         setTimeout(() => b.remove(), 300);
     };
-    b.addEventListener("click", () => {
-        NavigationRouter.transitionTo(`/channels/${channel?.guild_id ?? "@me"}/${channel?.id ?? message.channel_id}`);
+    b.addEventListener("click", e => {
+        if ((e.target as HTMLElement).closest(".ab-reply-row, .ab-reply")) return;
+        NavigationRouter.transitionTo(path);
         close();
     });
-    setTimeout(close, 5500);
+    closeTimer = setTimeout(close, 5500);
+
+    // Quick Reply, like macOS notifications
+    if (settings.store.quickReply) {
+        const replyBtn = document.createElement("button");
+        replyBtn.className = "ab-reply";
+        replyBtn.textContent = "Reply";
+        top.insertBefore(replyBtn, time);
+        replyBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            clearTimeout(closeTimer);
+            if (b.querySelector(".ab-reply-row")) return;
+            const row = document.createElement("div");
+            row.className = "ab-reply-row";
+            const input = document.createElement("input");
+            input.placeholder = "Reply…";
+            const send = document.createElement("button");
+            send.textContent = "↑";
+            const doSend = () => {
+                const textValue = input.value.trim();
+                if (!textValue) return;
+                sendMessage(channel?.id ?? message.channel_id, { content: textValue });
+                playSound("sent");
+                row.replaceChildren(Object.assign(document.createElement("span"), { textContent: "Sent ✓" }));
+                setTimeout(close, 900);
+            };
+            send.onclick = ev => { ev.stopPropagation(); doSend(); };
+            input.onkeydown = ev => {
+                ev.stopPropagation();
+                if (ev.key === "Enter") doSend();
+                if (ev.key === "Escape") close();
+            };
+            row.append(input, send);
+            text.appendChild(row);
+            setTimeout(() => input.focus(), 20);
+        });
+    }
 
     bannerBox.prepend(b);
     // at most 3 at a time
     while (bannerBox.children.length > 3) bannerBox.lastElementChild?.remove();
 
-    if (settings.store.bannerSound) playPop();
+    playBannerSound();
 }
 
 function onMessageCreate({ message, channelId, optimistic }: any) {
@@ -582,22 +552,35 @@ function onMessageCreate({ message, channelId, optimistic }: any) {
 
 /* --------------------------- Message animation --------------------------- */
 
-const freshIds = new Map<string, boolean>(); // message id -> is it mine
+const freshIds = new Map<string, { mine: boolean; content: string; }>(); // message id -> info
 
 function rememberFresh(message: any) {
     if (!message?.id) return;
     const me = UserStore.getCurrentUser()?.id;
-    freshIds.set(String(message.id), message.author?.id === me);
-    if (message.nonce) freshIds.set(String(message.nonce), message.author?.id === me);
+    const info = { mine: message.author?.id === me, content: String(message.content ?? "") };
+    freshIds.set(String(message.id), info);
+    if (message.nonce) freshIds.set(String(message.nonce), info);
     setTimeout(() => { freshIds.delete(String(message.id)); if (message.nonce) freshIds.delete(String(message.nonce)); }, 4000);
 }
 
+const confettiDone = new Set<string>();
+
 function animateIfFresh(li: HTMLElement) {
     const id = li.id.split("-")[3];
-    if (!id || !freshIds.has(id) || li.classList.contains("apple-new")) return;
-    li.classList.add("apple-new");
-    if (freshIds.get(id)) li.classList.add("apple-mine");
+    const info = id ? freshIds.get(id) : undefined;
+    if (!info || li.classList.contains("apple-new") || li.classList.contains("apple-slam")) return;
     freshIds.delete(id);
+
+    if (settings.store.effects && isSlam(info.content)) {
+        slam(li);
+    } else if (settings.store.messageAnim) {
+        li.classList.add("apple-new");
+        if (info.mine) li.classList.add("apple-mine");
+    }
+    if (settings.store.effects && isConfetti(info.content) && !confettiDone.has(info.content + id)) {
+        confettiDone.add(info.content + id);
+        confetti();
+    }
 }
 
 function startMsgAnim() {
@@ -632,12 +615,23 @@ interface IslandContent {
 function islandIdle() {
     if (!islandEl) return;
     islandEl.classList.remove("open");
-    if (!settings.store.islandAlwaysVisible) islandEl.classList.add("hidden");
     islandEl.onclick = null;
+    if (settings.store.focus) {
+        // small pill with a moon while Focus is on
+        islandEl.replaceChildren(Object.assign(document.createElement("div"), { className: "ai-focus", textContent: "🌙" }));
+        islandEl.classList.remove("hidden");
+        islandEl.classList.add("focus");
+        islandEl.onclick = () => toggleFocus();
+        return;
+    }
+    islandEl.classList.remove("focus");
+    if (!settings.store.islandAlwaysVisible) islandEl.classList.add("hidden");
 }
 
-function showIsland(c: IslandContent) {
+function showIsland(c: IslandContent, evenInFocus = false) {
     if (!islandEl) return;
+    if (settings.store.focus && !evenInFocus) return;
+    islandEl.classList.remove("focus");
     islandEl.replaceChildren();
 
     let left: HTMLElement;
@@ -729,9 +723,11 @@ const islandFlux = {
             const { userId, channelId, oldChannelId } = vs;
             if (userId === me) {
                 if (channelId && channelId !== oldChannelId) {
+                    playSound("join");
                     const ch: any = ChannelStore.getChannel(channelId);
                     showIsland({ left: "🔊", title: "Connected", sub: ch?.name ?? "", right: { color: "#30d158" } });
                 } else if (!channelId && oldChannelId) {
+                    playSound("leave");
                     showIsland({ left: "📴", title: "Disconnected", right: { color: "#ff453a" } });
                 }
                 continue;
@@ -739,8 +735,10 @@ const islandFlux = {
             if (!myVc || channelId === oldChannelId) continue;
             const u: any = UserStore.getUser(userId);
             if (channelId === myVc) {
+                playSound("join");
                 showIsland({ left: u ? avatarUrl(u) : "🔊", title: userName(userId), sub: "joined the call", right: { color: "#30d158" } });
             } else if (oldChannelId === myVc) {
+                playSound("leave");
                 showIsland({ left: u ? avatarUrl(u) : "🔇", title: userName(userId), sub: "left the call", right: { color: "#ff453a" } });
             }
         }
@@ -777,12 +775,16 @@ const islandFlux = {
 
 let lastTrackId: string | null = null;
 function onSpotify(e: any) {
-    if (!islandEl) return;
     const track = e?.track;
+    if (!islandEl) {
+        if (track && e.isPlaying) shared.lastTrack = { name: track.name ?? "Spotify", artists: track.artists?.map((a: any) => a.name).join(", ") ?? "", art: track.album?.image?.url ?? track.album?.images?.[0]?.url };
+        return;
+    }
     if (!track || !e.isPlaying) return;
     if (track.id === lastTrackId) return;
     lastTrackId = track.id;
     const art = track.album?.image?.url ?? track.album?.images?.[0]?.url;
+    shared.lastTrack = { name: track.name ?? "Spotify", artists: track.artists?.map((a: any) => a.name).join(", ") ?? "", art };
     showIsland({
         left: art ?? "🎵",
         square: !!art,
@@ -874,13 +876,20 @@ export default definePlugin({
 
     flux: {
         MESSAGE_CREATE(e: any) {
-            if (settings.store.messageAnim && e?.channelId === SelectedChannelStore.getChannelId()) rememberFresh(e.message);
+            if ((settings.store.messageAnim || settings.store.effects) && e?.channelId === SelectedChannelStore.getChannelId()) rememberFresh(e.message);
+            if (e?.optimistic && e.message?.author?.id === UserStore.getCurrentUser()?.id) playSound("sent");
             onMessageCreate(e);
         },
         TYPING_START(e: any) { islandFlux.TYPING_START(e); },
         VOICE_STATE_UPDATES(e: any) { islandFlux.VOICE_STATE_UPDATES(e); },
-        AUDIO_TOGGLE_SELF_MUTE() { islandFlux.AUDIO_TOGGLE_SELF_MUTE(); },
-        AUDIO_TOGGLE_SELF_DEAF() { islandFlux.AUDIO_TOGGLE_SELF_DEAF(); },
+        AUDIO_TOGGLE_SELF_MUTE() {
+            const chanId = SelectedChannelStore.getVoiceChannelId();
+            const st: any = chanId && VoiceStateStore.getVoiceStateForChannel(chanId);
+            if (st) playSound(st.mute || st.selfMute ? "unmute" : "mute");
+            islandFlux.AUDIO_TOGGLE_SELF_MUTE();
+            refreshControlCenter();
+        },
+        AUDIO_TOGGLE_SELF_DEAF() { islandFlux.AUDIO_TOGGLE_SELF_DEAF(); refreshControlCenter(); },
         SPOTIFY_PLAYER_STATE(e: any) { onSpotify(e); }
     },
 
@@ -905,9 +914,21 @@ export default definePlugin({
         if (s.trafficLights) startTraffic();
         if (s.dock) startDock();
         if (s.delivered) startDelivered();
-        if (s.messageAnim) startMsgAnim();
+        if (s.messageAnim || s.effects) startMsgAnim();
         if (s.island) startIsland();
         if (s.liquidGlass) startGlass();
+
+        // macOS / iMessage extras
+        cleanups.push(startControlCenter());
+        onFocusChange(() => islandIdle());
+        if (s.focus) islandIdle();
+        if (s.notificationCenter) cleanups.push(startNotificationCenter());
+        if (s.launchpad) cleanups.push(startLaunchpad());
+        if (s.menuBar) cleanups.push(startMenuBar());
+        if (s.quickLook) cleanups.push(startQuickLook());
+        if (s.tapbacks) cleanups.push(startTapbacks());
+        if (s.effects) cleanups.push(startEffects());
+        if (s.systemSettings) cleanups.push(startSystemSettings());
     },
 
     stop() {

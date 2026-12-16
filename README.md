@@ -22,6 +22,19 @@ AppleCord is Vencord with an Apple look and a few extra plugins built in and tur
 - macOS-style notification banners for DMs and mentions
 - Dynamic Island for typing, voice joins/leaves, mute/deafen and Spotify
 - Liquid Glass hover: a light reflection follows your cursor
+- macOS menu bar (AppleCord, File, Edit, View, Window, Help) with a clock
+- Control Center: Focus, microphone, sound, volume and status
+- Notification Center: past notifications, Now Playing and friends online (click the clock)
+- Launchpad: press **F4** to see all your servers in a big grid
+- Quick Look: hover an image or video and press **Space**
+- Settings sidebar styled like macOS System Settings
+- iMessage tapbacks: double-click a message to react with ❤️ 👍 👎 😂 ‼️ ❓
+- Quick Reply straight from notification banners
+- Message effects: confetti for 🎉 / congrats / happy birthday, Slam for !!!
+- Mac-style sound pack and Focus mode
+
+**AppleBoot**
+- Apple-style boot screen instead of Discord's loading spinner
 
 **AppleEmojis**
 - Apple emoji everywhere: messages, reactions, autocomplete and the emoji picker
@@ -54,7 +67,7 @@ If you already use Vencord, your settings, themes and plugins carry over.
 - Client mods are against Discord's Terms of Service. Bans for using them are very rare, but use AppleCord at your own risk.
 - AppleCord is not affiliated with or endorsed by Apple Inc. or Discord Inc.
 - Emoji images come from the [emoji-datasource-apple](https://github.com/iamcal/emoji-data) package.
-- The theme is based on [Translucence](https://github.com/CapnKitten/BetterDiscord) by CapnKitten.
+- The theme is made by Josh (OnlyAndOneJosh). It started from [Translucence](https://github.com/CapnKitten/BetterDiscord) by CapnKitten and still loads its base styles.
 
 ## License
 

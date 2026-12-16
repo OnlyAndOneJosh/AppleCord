@@ -1,6 +1,6 @@
 /*
  * AppleTheme - part of AppleCord
- * Built-in Apple / macOS look (based on the Translucence theme by CapnKitten):
+ * Built-in Apple / macOS look by Josh (built on top of the Translucence base by CapnKitten):
  * Apple blue accent, iMessage bubbles, glass panels, Apple-style mentions and more.
  */
 
