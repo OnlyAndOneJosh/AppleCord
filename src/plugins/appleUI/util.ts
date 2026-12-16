@@ -53,6 +53,30 @@ export function afterTrafficLights(fallback = 10) {
     return r.width ? Math.round(r.right + 14) : fallback;
 }
 
+/**
+ * Hides whatever Discord puts under the traffic lights (its own back / forward arrows).
+ * Looks at what is drawn under that spot instead of guessing Discord's class names.
+ */
+export function hideUnderTrafficLights() {
+    const t = document.getElementById("apple-traffic");
+    if (!t) return;
+    const r = t.getBoundingClientRect();
+    if (!r.width) return;
+    const y = r.top + r.height / 2;
+    for (let x = r.left; x <= r.right + 12; x += 6) {
+        for (const e of document.elementsFromPoint(x, y)) {
+            if (!(e instanceof HTMLElement || e instanceof SVGElement)) continue;
+            if (e.closest("#apple-traffic, #apple-tabbar, #apple-menubar, #apple-menuright, #apple-island")) continue;
+            const clickable = e.closest<HTMLElement>('button, [role="button"], a');
+            if (!clickable) continue;
+            const cr = clickable.getBoundingClientRect();
+            if (cr.top > 60 || cr.width > 80) continue; // only small buttons in the title bar
+            clickable.style.setProperty("visibility", "hidden", "important");
+            clickable.style.setProperty("pointer-events", "none", "important");
+        }
+    }
+}
+
 /** small shared state between features */
 export const shared = {
     lastTrack: null as null | { name: string; artists: string; art?: string; },

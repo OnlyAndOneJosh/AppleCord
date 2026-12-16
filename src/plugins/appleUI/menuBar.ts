@@ -7,7 +7,7 @@ import { toggleControlCenter, toggleFocus } from "./controlCenter";
 import { openLaunchpad } from "./launchpad";
 import { toggleNotificationCenter } from "./notificationCenter";
 import { settings } from "./settings";
-import { addStyle, afterTrafficLights, closePopovers, el, native, onOutside, openExternal, shared, titleBarCenter } from "./util";
+import { addStyle, afterTrafficLights, closePopovers, hideUnderTrafficLights, el, native, onOutside, openExternal, shared, titleBarCenter } from "./util";
 
 interface Item { label?: string; key?: string; action?: () => void; sep?: true; }
 
@@ -167,6 +167,7 @@ function showMenu(title: HTMLElement, name: string) {
 
 function place() {
     if (!bar || !right) return;
+    hideUnderTrafficLights();
     const top = Math.max(2, titleBarCenter() - 11);
     bar.style.top = right.style.top = `${top}px`;
     bar.style.left = `${afterTrafficLights(12)}px`;

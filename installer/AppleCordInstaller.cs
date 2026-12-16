@@ -17,6 +17,11 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("AppleCord Installer")]
 [assembly: System.Reflection.AssemblyProduct("AppleCord")]
 [assembly: System.Reflection.AssemblyDescription("Installs AppleCord, an Apple-style Discord mod based on Vencord")]
+[assembly: System.Reflection.AssemblyCompany("OnlyAndOneJosh")]
+[assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 OnlyAndOneJosh - GPL-3.0 - github.com/OnlyAndOneJosh/AppleCord")]
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.0")]
 
 namespace AppleCord
 {
