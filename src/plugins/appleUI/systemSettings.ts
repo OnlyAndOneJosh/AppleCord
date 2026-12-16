@@ -37,6 +37,7 @@ const CSS = `
     transition: background .15s;
 }
 .apple-st svg:first-of-type {
+    flex-shrink: 0;
     background: var(--apple-st, #8e8e93);
     color: #fff !important;
     border-radius: 6px;
@@ -46,11 +47,11 @@ const CSS = `
     box-shadow: inset 0 1px 0 hsl(0 0% 100% / .25);
 }
 .apple-st svg:first-of-type * { fill: #fff; }
-.apple-st[aria-selected="true"], .apple-st[class*="selected"] {
+.apple-st[aria-selected="true"], .apple-st[aria-current="page"], .apple-st[class*="selected"] {
     background: #0a84ff !important;
     color: #fff !important;
 }
-.apple-st[aria-selected="true"] *, .apple-st[class*="selected"] * { color: #fff !important; }
+.apple-st[aria-selected="true"] *, .apple-st[aria-current="page"] *, .apple-st[class*="selected"] * { color: #fff !important; }
 `;
 
 function colorFor(label: string) {
@@ -59,13 +60,39 @@ function colorFor(label: string) {
     return "#8e8e93";
 }
 
+/** finds the settings sidebar: the scroll area that holds our "AppleCord Settings" header */
+function findSidebar(): HTMLElement | null {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => n.nodeValue?.trim() === "AppleCord Settings" ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP
+    });
+    const text = walker.nextNode();
+    if (!text?.parentElement) return null;
+    return text.parentElement.closest<HTMLElement>('[class*="scroller"], nav, [class*="sidebar"]');
+}
+
+/** the clickable row an icon belongs to (about 28-52 px tall and wide) */
+function rowOf(svg: SVGElement, sidebar: HTMLElement): HTMLElement | null {
+    let e: HTMLElement | null = svg.parentElement;
+    while (e && e !== sidebar) {
+        const r = e.getBoundingClientRect();
+        if (r.height >= 26 && r.height <= 52 && r.width >= 140) return e;
+        e = e.parentElement;
+    }
+    return null;
+}
+
 function scan() {
-    // settings sidebars are lists with many tabs
-    document.querySelectorAll<HTMLElement>('[role="tab"]:not(.apple-st)').forEach(tab => {
-        const list = tab.closest('[role="tablist"], nav, [class*="sidebar"]');
-        if (!list || list.querySelectorAll('[role="tab"]').length < 6) return;
-        tab.classList.add("apple-st");
-        tab.style.setProperty("--apple-st", colorFor(tab.textContent ?? ""));
+    const sidebar = findSidebar();
+    if (!sidebar) return;
+    sidebar.querySelectorAll<SVGElement>("svg").forEach(svg => {
+        const row = rowOf(svg, sidebar);
+        if (!row || row.classList.contains("apple-st") || row.querySelector("input")) return;
+        // only the row's own first icon
+        if (row.querySelector("svg") !== svg) return;
+        const label = (row.textContent ?? "").trim();
+        if (!label || label.length > 40) return;
+        row.classList.add("apple-st");
+        row.style.setProperty("--apple-st", colorFor(label));
     });
 }
 
