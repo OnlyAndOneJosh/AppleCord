@@ -96,6 +96,7 @@ const profileCache = new WeakMap<DisplayProfile, {
 
 export default definePlugin({
     name: "EditUsers",
+    hidden: true,
     description: "Customize how users appear in your Discord client.",
     authors: [Devs.Ven],
     tags: ["Appearance", "Customisation"],

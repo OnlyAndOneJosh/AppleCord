@@ -26,6 +26,15 @@ AppleCord is Vencord with an Apple look and a few extra plugins built in and tur
 **AppleEmojis**
 - Apple emoji everywhere: messages, reactions, autocomplete and the emoji picker
 
+**Also included (from Vencord)**
+- BetterFolders, PlainFolderIcon – nicer server folders
+- ExpressionManager – clone and manage emojis and stickers
+- GameActivityToggle – quick button to hide your game activity
+- ReadAllNotificationsButton – mark every server as read in one click
+- TypingTweaks – avatars and role colors in the typing indicator
+- VoiceMessages, VoiceDownload – send and download voice messages
+- CrashHandler, ThemeAttributes – stability and theming helpers
+
 Every feature can be turned off in **Settings → AppleCord → Plugins**.
 
 ## Install (Windows)
