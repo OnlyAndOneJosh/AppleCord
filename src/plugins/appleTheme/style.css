@@ -1,0 +1,376 @@
+/**
+ * @name Translucence
+ * @version 2.0.0
+ * @description A translucent/frosted glass Discord theme
+ * @author CapnKitten
+ *
+ * @website http://github.com/CapnKitten
+ * @source https://github.com/CapnKitten/BetterDiscord/blob/master/Themes/Translucence/css/source.css
+ * @donate https://paypal.me/capnkitten
+ * @invite jzJkA6Z
+ */
+
+@import url(https://capnkitten.github.io/BetterDiscord/Themes/Translucence/css/source.css);
+/* Apple-style font (close to SF Pro) */
+@import url(https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap);
+
+:root {
+	/* APP ELEMENTS */
+	--app-bg: hsl(0,0%,0%,0.18);
+	--app-blur: 6px;
+	--app-margin: 24px;
+	--app-radius: 12px;
+
+	/* ACCENT HSL AND TEXT COLOR SETTINGS */
+	/* Apple blue (#0A84FF) */
+	--accent-hue: 211;
+    --accent-saturation: 100%;
+    --accent-lightness: 52%;
+	--accent-opacity: 1;
+	--accent-text-color: hsl(0,0%,100%);
+
+	/* SIDEBARS AND CHAT AREA COLOR SETTINGS */
+	--sidebar-color: hsl(0,0%,0%,0.22);
+	--main-content-color: hsl(0,0%,0%,0.12);
+
+	/* MESSAGE SETTINGS */
+	--message-color: transparent;
+    --message-color-hover: hsl(0,0%,100%,0.04);
+	--message-radius: 18px;
+	--message-padding-top: 8px;
+	--message-padding-side: 8px;
+
+	/* REPLY HSL COLOR SETTINGS */
+	/* Apple orange */
+	--reply-hue: 35;
+    --reply-saturation: 100%;
+    --reply-lightness: 52%;
+	--reply-opacity: 1;
+
+	/* TEXTAREA SETTINGS */
+	--textarea-color: 255,255,255;
+    --textarea-alpha: 0.125;
+    --textarea-alpha-focus: 0.165;
+	--textarea-text-color: hsl(0,0%,100%);
+	--textarea-radius: 28px;
+
+	/* CARD SETTINGS */
+	--card-color: hsl(0,0%,100%,0.14);
+    --card-color-hover: hsl(0,0%,100%,0.18);
+    --card-color-select: hsl(0,0%,100%,0.21);
+	--card-radius: 18px;
+
+	/* BUTTON SETTINGS */
+	--button-height: 32px;
+	--button-padding: 16px;
+	--button-action-color: hsl(0,0%,100%);
+	--button-radius: 16px;
+
+	/* POPOUT SETTINGS */
+    --popout-color: hsl(0,0%,0%,0.46);
+    --popout-blur: 24px;
+    --popout-radius: 14px;
+    --popout-shadow: 0 20px 40px hsl(0,0%,0%,0.44);
+    --popout-shadow-border: inset 0 1px 1px hsl(0,100%,100%,0.35), inset 0 -1px 2px hsl(0,0%,0%,0.25), inset 0 0 0 1px hsl(0,100%,100%,0.04); /* Set this variable to none to remove the popout liquid glass border */
+
+	/* LIQUID GLASS SETTINGS */
+	--light-angle: 40deg;
+
+	/* Remove the opening and closing comment brackets to remove the liquid glass shadow */
+	/*--liquid-glass-shadow: none;*/
+}
+
+@supports (color: color-mix(in lch, red, blue)) {
+	.theme-dark {
+		/* TEXT COLOR SETTINGS */
+		--text-primary: hsl(0,0%,100%);
+		--text-secondary: hsl(0,0%,77%);
+		--text-default: hsl(0,0%,86%);
+		--text-muted: hsl(0,0%,72%);
+		--channels-default: hsl(0,0%,73%);
+		--channel-icon: hsl(0,0%,73%);
+		--text-strong: hsl(0,0%,100%);
+
+		/* ICON COLOR SETTINGS */
+		--icon-primary: hsl(0,0%,96%);
+		--icon-secondary: hsl(0,0%,84%);
+		--icon-tertiary: hsl(0,0%,71%);
+
+		/* INTERACTIVE COLOR SETTINGS */
+		--interactive-normal: hsl(0,0%,79%);
+		--interactive-hover: hsl(0,0%,91%);
+		--interactive-active: hsl(0,0%,100%);
+		--interactive-muted: hsl(0,0%,43%);
+
+		/* BACKGROUND MODIFIER SETTINGS */
+		--background-modifier-hover: hsl(0,0%,100%,0.075);
+		--background-modifier-active: hsl(0,0%,100%,0.1);
+		--background-modifier-selected: hsl(0,0%,100%,0.125);
+		--background-modifier-accent: hsl(0,0%,100%,0.175);
+		--background-primary: transparent;
+
+		/* ACCENT COLORED TEXT AND LINK SETTINGS */
+		--text-brand: hsl(var(--accent-hsl));
+		--text-link: hsl(var(--accent-hsl));
+	}
+}
+
+/* APPLE STYLE WINDOW BUTTONS (bubbles: red, yellow, green) */
+[class*="winButton"] {
+	width: 22px !important;
+	background: transparent !important;
+	--bubble-a: #ffd06a; --bubble-b: #e09a12; /* yellow (minimize) */
+	order: 2;
+}
+[class*="winButton"] svg {
+	display: none !important;
+}
+[class*="winButton"]::before {
+	content: "";
+	width: 13px;
+	height: 13px;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #fff8 0 15%, transparent 45%), radial-gradient(circle, var(--bubble-a), var(--bubble-b));
+	box-shadow: inset 0 -2px 3px hsl(0,0%,0%,0.25), inset 0 1px 1px hsl(0,0%,100%,0.6), 0 1px 3px hsl(0,0%,0%,0.4);
+	transition: filter 0.15s;
+}
+[class*="winButton"]:hover::before {
+	filter: brightness(1.25);
+}
+
+/* green (maximize) - second button */
+[class*="winButton"] + [class*="winButton"],
+[class*="winButton"][aria-label*="Maxi" i],
+[class*="winButton"][aria-label*="Restore" i] {
+	--bubble-a: #5ce07a; --bubble-b: #1ea83a;
+	order: 3;
+}
+/* yellow (minimize) */
+[class*="winButton"][aria-label*="Mini" i] {
+	--bubble-a: #ffd06a; --bubble-b: #e09a12;
+	order: 2;
+}
+/* red (close) */
+[class*="winButtonClose"],
+[class*="winButton"][aria-label*="Close" i],
+[class*="winButton"]:last-child {
+	--bubble-a: #ff7b74; --bubble-b: #e0443c;
+	order: 1;
+}
+
+/* HIDE HELP AND INBOX BUTTONS */
+a[href*="support.discord.com"],
+[aria-label="Inbox"],
+[class*="recentsIcon"],
+[aria-label="Help"],
+[class*="toolbar"] a[href*="support"] {
+	display: none !important;
+}
+
+/* APPLE STYLE */
+:root, .theme-dark {
+	--font-primary: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+	--font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+	--font-headline: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+}
+body, input, textarea, button {
+	font-family: var(--font-primary) !important;
+	-webkit-font-smoothing: antialiased;
+	letter-spacing: -0.01em;
+}
+
+/* thin macOS scrollbar */
+::-webkit-scrollbar { width: 8px !important; height: 8px !important; }
+::-webkit-scrollbar-track { background: transparent !important; border: none !important; }
+::-webkit-scrollbar-thumb {
+	background: hsl(0,0%,100%,0.25) !important;
+	border-radius: 8px !important;
+	border: 2px solid transparent !important;
+	background-clip: padding-box !important;
+}
+::-webkit-scrollbar-thumb:hover { background-color: hsl(0,0%,100%,0.4) !important; }
+[class*="scroller"] { scrollbar-width: thin; scrollbar-color: hsl(0,0%,100%,0.25) transparent; }
+
+/* blue text selection like macOS */
+::selection { background: hsl(211,100%,52%,0.45); }
+
+/* ===== DOCK EFFECT FOR THE SERVER LIST ===== */
+[data-list-item-id^="guildsnav___"] {
+	transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) !important;
+}
+[data-list-item-id^="guildsnav___"]:hover {
+	transform: scale(1.15);
+}
+
+/* ===== SELECTED CHANNEL PILL (like Finder) ===== */
+[class*="modeSelected"] [data-list-item-id^="channels___"],
+[class*="modeSelected"] [class*="link"] {
+	background: hsl(0,0%,100%,0.13) !important; /* soft grey glass, like the macOS sidebar */
+	box-shadow: inset 0 1px 0 hsl(0,0%,100%,0.12) !important;
+	border-radius: 8px !important;
+}
+[class*="modeSelected"] [class*="name"],
+[class*="modeSelected"] [class*="icon"] {
+	color: #fff !important;
+}
+[class*="containerDefault"] [class*="link"] {
+	border-radius: 8px !important;
+}
+
+/* ===== SOFT "POP" ANIMATIONS ===== */
+@keyframes applePop {
+	from { opacity: 0; transform: scale(0.94); }
+	to   { opacity: 1; transform: scale(1); }
+}
+[role="menu"],
+[id^="popout_"] > *,
+[class*="layerContainer"] [role="dialog"] {
+	animation: applePop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* ===== GLASS EDGE AROUND THE WINDOW ===== */
+#app-mount::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	border-radius: var(--app-radius);
+	box-shadow: inset 0 1px 0 hsl(0,0%,100%,0.35), inset 0 0 0 1px hsl(0,0%,100%,0.12);
+	pointer-events: none;
+	z-index: 99999;
+}
+
+/* ===== APPLE STATUS COLORS ===== */
+:root, .theme-dark {
+	--status-positive: #30d158;
+	--status-warning: #ffd60a;
+	--status-danger: #ff453a;
+	--status-online: #30d158;
+	--status-idle: #ffd60a;
+	--status-dnd: #ff453a;
+}
+rect[fill="#23a55a"], rect[fill="#23a559"] { fill: #30d158 !important; }
+rect[fill="#f0b232"] { fill: #ffd60a !important; }
+rect[fill="#f23f43"] { fill: #ff453a !important; }
+
+/* ===== iOS-STYLE AVATARS IN CHAT ===== */
+img[class*="avatar"]:not([class*="avatarDecoration"]) {
+	border-radius: 30% !important;
+}
+
+/* ===== LESS CLUTTER ===== */
+a[href="/store"],
+a[href="/shop"],
+[data-list-item-id*="nitro"],
+[data-list-item-id*="shop"],
+button[aria-label="Send a gift"],
+button[aria-label="Open sticker picker"] {
+	display: none !important;
+}
+
+/* ===== iMESSAGE BUBBLES ===== */
+[id^="message-content-"]:not(:empty):not([class*="repliedTextContent"]) {
+	display: inline-block !important;
+	width: fit-content !important;
+	max-width: 75% !important;
+	padding: 7px 13px !important;
+	margin: 2px 0 0 0 !important; /* Discord uses a negative margin here, which pushed the bubble under the avatar */
+	text-indent: 0 !important;
+	border-radius: 18px !important;
+	background: hsl(240,3%,26%,0.85) !important; /* iMessage grey */
+	color: #fff !important;
+	line-height: 1.35 !important;
+	box-shadow: inset 0 1px 0 hsl(0,0%,100%,0.08);
+	/* no blur, keeps scrolling smooth */
+}
+/* iMessage-style bubble "tail" */
+[id^="message-content-"]:not(:empty):not([class*="repliedTextContent"]) {
+	border-bottom-left-radius: 6px !important;
+}
+
+/* YOUR messages are green (like Apple), everyone else's are grey.
+   Works for everyone without IDs: requires the "ThemeAttributes" plugin. */
+[data-is-self="true"] [id^="message-content-"]:not(:empty):not([class*="repliedTextContent"]) {
+	background: linear-gradient(#3fd463, #2db84f) !important;
+	color: #fff !important;
+	border-bottom-left-radius: 18px !important;
+	border-bottom-right-radius: 6px !important;
+}
+[data-is-self="true"] [id^="message-content-"]:not(:empty):not([class*="repliedTextContent"]) a {
+	color: #fff !important;
+	text-decoration: underline !important;
+}
+[data-is-self="true"] [id^="message-content-"]:not(:empty):not([class*="repliedTextContent"]) code {
+	background: hsl(0,0%,0%,0.15) !important;
+	color: #fff !important;
+}
+
+/* ===== APPLE-STYLE MENTIONS =====
+   Like iMessage: no full-width highlight,
+   just a red shouting "!" badge on the bubble corner and a bold blue name. */
+[class*="mentioned"],
+[class*="mentioned"]:hover {
+	border: none !important;
+	outline: none !important;
+	box-shadow: none !important;
+	background: transparent !important;
+	animation: none !important;
+}
+[class*="mentioned"]:hover {
+	background: hsl(0,0%,100%,0.04) !important;
+}
+[class*="mentioned"]::before,
+[class*="mentioned"]::after {
+	display: none !important;
+}
+
+/* red "!" badge on the mentioned message bubble */
+[class*="mentioned"] [id^="message-content-"]:not(:empty):not([class*="repliedTextContent"]) {
+	position: relative !important;
+	overflow: visible !important;
+}
+[class*="mentioned"] [id^="message-content-"]:not(:empty):not([class*="repliedTextContent"])::after {
+	content: "!";
+	position: absolute;
+	top: -7px;
+	right: -7px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: linear-gradient(#ff6259, #e0302a); /* Apple red */
+	color: #fff;
+	font: 800 12px/18px var(--font-primary);
+	text-align: center;
+	box-shadow: 0 0 0 2px hsl(0,0%,0%,0.35), 0 2px 8px hsl(3,100%,50%,0.6);
+	/* pops in, then "shouts" by shaking every few seconds */
+	animation:
+		applePing 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+		appleShout 2.5s ease-in-out 0.4s infinite;
+}
+@keyframes applePing {
+	from { transform: scale(0); }
+	to   { transform: scale(1); }
+}
+@keyframes appleShout {
+	0%, 30%, 100% { transform: scale(1) rotate(0); }
+	4%  { transform: scale(1.25) rotate(-14deg); }
+	8%  { transform: scale(1.25) rotate(12deg); }
+	12% { transform: scale(1.25) rotate(-10deg); }
+	16% { transform: scale(1.2) rotate(8deg); }
+	20% { transform: scale(1.1) rotate(-4deg); }
+}
+
+/* @name in text: blue and bold, no background (like iMessage) */
+[id^="message-content-"] [class*="mention"] {
+	background: transparent !important;
+	color: hsl(211,100%,64%) !important;
+	font-weight: 600 !important;
+	padding: 0 !important;
+	border-radius: 0 !important;
+}
+[id^="message-content-"] [class*="mention"]:hover {
+	text-decoration: underline !important;
+}
+/* in your green bubbles the @name is white so it stays readable */
+[data-is-self="true"] [id^="message-content-"] [class*="mention"] {
+	color: #fff !important;
+}

@@ -1,0 +1,920 @@
+/*
+ * AppleUI - Vencord userplugin
+ * macOS / iMessage style tweaks for Discord:
+ *  - red/yellow/green window buttons on the left
+ *  - real Dock magnification for the server list
+ *  - Spotlight-style Ctrl+K search
+ *  - "Delivered" under your last message in DMs
+ *  - iMessage typing bubble
+ *  - your messages on the right (needs the ThemeAttributes plugin)
+ *  - macOS-style notification banners with sound
+ *  - iMessage-style message animation
+ *  - Dynamic Island
+ *  - Liquid Glass hover (light reflection that follows the cursor)
+ *
+ * Part of AppleCord
+ */
+
+import { definePluginSettings } from "@api/Settings";
+import definePlugin, { OptionType } from "@utils/types";
+import { ChannelStore, MessageStore, NavigationRouter, SelectedChannelStore, UserStore, VoiceStateStore } from "@webpack/common";
+
+const settings = definePluginSettings({
+    trafficLights: {
+        type: OptionType.BOOLEAN,
+        description: "🔴🟡🟢 window buttons on the left, like macOS",
+        default: true,
+        restartNeeded: true
+    },
+    dock: {
+        type: OptionType.BOOLEAN,
+        description: "Dock magnification for the server list (neighbors grow too)",
+        default: true,
+        restartNeeded: true
+    },
+    spotlight: {
+        type: OptionType.BOOLEAN,
+        description: "Ctrl+K quick switcher styled like macOS Spotlight",
+        default: true,
+        restartNeeded: true
+    },
+    delivered: {
+        type: OptionType.BOOLEAN,
+        description: "Show \"Delivered\" under your last message in DMs",
+        default: true,
+        restartNeeded: true
+    },
+    typingBubble: {
+        type: OptionType.BOOLEAN,
+        description: "iMessage-style typing bubble",
+        default: true,
+        restartNeeded: true
+    },
+    rightAlign: {
+        type: OptionType.BOOLEAN,
+        description: "Show your own messages on the right (requires the ThemeAttributes plugin)",
+        default: true,
+        restartNeeded: true
+    },
+    banners: {
+        type: OptionType.BOOLEAN,
+        description: "macOS-style notification banners for DMs and mentions (top right)",
+        default: true
+    },
+    bannerSound: {
+        type: OptionType.BOOLEAN,
+        description: "Play a sound when a banner appears",
+        default: true
+    },
+    messageAnim: {
+        type: OptionType.BOOLEAN,
+        description: "New messages slide in from the bottom like iMessage",
+        default: true,
+        restartNeeded: true
+    },
+    island: {
+        type: OptionType.BOOLEAN,
+        description: "Dynamic Island at the top (typing, voice, mute, Spotify)",
+        default: true,
+        restartNeeded: true
+    },
+    islandAlwaysVisible: {
+        type: OptionType.BOOLEAN,
+        description: "Always show the Dynamic Island (otherwise it only appears when something happens)",
+        default: false,
+        restartNeeded: true
+    },
+    liquidGlass: {
+        type: OptionType.BOOLEAN,
+        description: "Liquid Glass hover: a light reflection follows your cursor over buttons",
+        default: true,
+        restartNeeded: true
+    },
+    customSoundUrl: {
+        type: OptionType.STRING,
+        description: "Custom banner sound (link to an .mp3/.wav). Empty = built-in Mac-style \"pop\"",
+        default: ""
+    }
+});
+
+/* ---------------------------------- CSS ---------------------------------- */
+
+const CSS_TRAFFIC = `
+[class*="winButton"] { visibility: hidden !important; pointer-events: none !important; }
+#apple-traffic {
+    position: fixed; left: 14px; z-index: 100000;
+    display: flex; gap: 8px; -webkit-app-region: no-drag;
+}
+#apple-traffic button {
+    width: 13px; height: 13px; border-radius: 50%; border: none; padding: 0; cursor: default;
+    display: flex; align-items: center; justify-content: center;
+    font: 700 9px/1 -apple-system, "Segoe UI", sans-serif; color: rgba(0,0,0,0);
+    box-shadow: inset 0 -2px 3px rgba(0,0,0,.25), inset 0 1px 1px rgba(255,255,255,.6), 0 1px 3px rgba(0,0,0,.4);
+    transition: filter .15s, color .15s;
+}
+#apple-traffic:hover button { color: rgba(0,0,0,.6); }
+#apple-traffic button:active { filter: brightness(.8); }
+#apple-traffic .close { background: radial-gradient(circle at 35% 30%, #fff8 0 15%, transparent 45%), radial-gradient(circle, #ff7b74, #e0443c); }
+#apple-traffic .min   { background: radial-gradient(circle at 35% 30%, #fff8 0 15%, transparent 45%), radial-gradient(circle, #ffd06a, #e09a12); }
+#apple-traffic .max   { background: radial-gradient(circle at 35% 30%, #fff8 0 15%, transparent 45%), radial-gradient(circle, #5ce07a, #1ea83a); }
+`;
+
+const CSS_DOCK = `
+[data-list-item-id^="guildsnav___"] {
+    transition: transform .12s ease-out !important;
+    transform-origin: center center;
+    will-change: transform;
+}
+`;
+
+const CSS_SPOTLIGHT = `
+[class*="quickswitcher_"] {
+    width: 640px !important;
+    max-width: 90vw !important;
+    border-radius: 16px !important;
+    background: hsl(0 0% 12% / .72) !important;
+    backdrop-filter: blur(30px) saturate(1.6) !important;
+    border: 1px solid hsl(0 0% 100% / .1) !important;
+    box-shadow: 0 30px 80px hsl(0 0% 0% / .55), inset 0 1px 0 hsl(0 0% 100% / .15) !important;
+    padding: 10px !important;
+    animation: appleSpot .18s cubic-bezier(.2,.9,.3,1.2);
+}
+[class*="quickswitcher_"] input {
+    font-size: 22px !important;
+    height: 52px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+[class*="quickswitcher_"] [class*="protip"] { display: none !important; }
+@keyframes appleSpot { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+`;
+
+const CSS_DELIVERED = `
+.apple-delivered {
+    text-align: right;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 2px 20px 6px;
+    animation: appleFade .25s ease-out;
+}
+@keyframes appleFade { from { opacity: 0; } to { opacity: 1; } }
+`;
+
+const CSS_TYPING = `
+[class*="typingDots_"] {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+}
+[class*="typingDots_"] > svg,
+[class*="typingDots_"] [class*="ellipsis"] {
+    box-sizing: content-box;
+    background: hsl(240 3% 26% / .9);
+    border-radius: 14px;
+    padding: 6px 10px;
+    transform: scale(1.25);
+    transform-origin: left center;
+    margin-right: 6px;
+}
+[class*="typingDots_"] [class*="text_"] {
+    font-size: 11px !important;
+    opacity: .7;
+}
+`;
+
+const CSS_RIGHT = `
+[data-is-self="true"] [class*="avatar_"]:not([class*="replyAvatar"]),
+[data-is-self="true"] h3[class*="header_"] {
+    display: none !important;
+}
+[data-is-self="true"][class*="cozy"],
+[data-is-self="true"] [class*="cozy"] {
+    padding-left: 16px !important;
+}
+[data-is-self="true"] [class*="contents_"] {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-right: 8px;
+}
+[data-is-self="true"] [id^="message-content-"] {
+    text-align: left;
+}
+[data-is-self="true"] [id^="message-accessories-"] {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-right: 8px;
+}
+`;
+
+const CSS_BANNER = `
+#apple-banners {
+    position: fixed; top: 44px; right: 14px; z-index: 100001;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+.apple-banner {
+    pointer-events: auto; cursor: pointer;
+    width: 340px; display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 12px; border-radius: 16px;
+    background: hsl(0 0% 14% / .75);
+    backdrop-filter: blur(28px) saturate(1.6);
+    border: 1px solid hsl(0 0% 100% / .1);
+    box-shadow: 0 12px 30px hsl(0 0% 0% / .45), inset 0 1px 0 hsl(0 0% 100% / .12);
+    color: #fff; font-family: var(--font-primary);
+    animation: appleIn .35s cubic-bezier(.2,.9,.3,1.15);
+}
+.apple-banner.out { animation: appleOut .3s ease-in forwards; }
+.apple-banner img { width: 36px; height: 36px; border-radius: 30%; flex-shrink: 0; }
+.apple-banner .ab-text { min-width: 0; flex: 1; }
+.apple-banner .ab-top { display: flex; justify-content: space-between; gap: 8px; }
+.apple-banner .ab-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apple-banner .ab-time { font-size: 11px; opacity: .55; flex-shrink: 0; }
+.apple-banner .ab-where { font-size: 11px; opacity: .6; }
+.apple-banner .ab-msg {
+    font-size: 13px; opacity: .9; margin-top: 2px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    word-break: break-word;
+}
+@keyframes appleIn { from { opacity: 0; transform: translateX(40px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes appleOut { to { opacity: 0; transform: translateX(40px) scale(.96); } }
+`;
+
+const CSS_MSG_ANIM = `
+li.apple-new {
+    animation: appleMsgIn .42s cubic-bezier(.2,.9,.3,1.25) both;
+    transform-origin: left bottom;
+}
+li.apple-new.apple-mine { transform-origin: right bottom; }
+@keyframes appleMsgIn {
+    from { opacity: 0; transform: translateY(22px) scale(.92); }
+    60%  { opacity: 1; }
+    to   { opacity: 1; transform: none; }
+}
+`;
+
+const CSS_ISLAND = `
+#apple-island {
+    position: fixed; top: 4px; left: 50%; z-index: 100002;
+    transform: translateX(-50%);
+    width: 96px; height: 24px; border-radius: 14px;
+    background: #000;
+    box-shadow: 0 6px 20px hsl(0 0% 0% / .45), inset 0 0 0 1px hsl(0 0% 100% / .06);
+    color: #fff; font-family: var(--font-primary);
+    display: flex; align-items: center; gap: 10px; padding: 0 8px;
+    overflow: hidden; -webkit-app-region: no-drag; pointer-events: none;
+    transition: width .5s cubic-bezier(.3,1.35,.5,1), height .5s cubic-bezier(.3,1.35,.5,1),
+                border-radius .5s, opacity .3s, transform .5s cubic-bezier(.3,1.35,.5,1);
+}
+#apple-island.hidden { opacity: 0; transform: translateX(-50%) scale(.4); }
+#apple-island.open { width: 340px; height: 44px; border-radius: 24px; pointer-events: auto; }
+#apple-island .ai-left { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; object-fit: cover;
+    display: flex; align-items: center; justify-content: center; font-size: 16px; }
+#apple-island .ai-left.square { border-radius: 7px; }
+#apple-island .ai-text { flex: 1; min-width: 0; line-height: 1.2; }
+#apple-island .ai-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#apple-island .ai-sub { font-size: 11px; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#apple-island .ai-right { flex-shrink: 0; display: flex; align-items: center; gap: 3px; padding-right: 6px; }
+#apple-island > * { opacity: 0; transition: opacity .2s; }
+#apple-island.open > * { opacity: 1; transition: opacity .25s .18s; }
+/* typing dots */
+#apple-island .dots i { width: 6px; height: 6px; border-radius: 50%; background: #fff; display: block;
+    animation: aiDot 1.2s infinite ease-in-out; }
+#apple-island .dots i:nth-child(2) { animation-delay: .15s; }
+#apple-island .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes aiDot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+/* music bars */
+#apple-island .wave i { width: 3px; border-radius: 2px; background: #30d158; display: block; height: 14px;
+    animation: aiWave .9s infinite ease-in-out; }
+#apple-island .wave i:nth-child(2) { animation-delay: .2s; }
+#apple-island .wave i:nth-child(3) { animation-delay: .4s; }
+#apple-island .wave i:nth-child(4) { animation-delay: .1s; }
+@keyframes aiWave { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+#apple-island .dot { width: 8px; height: 8px; border-radius: 50%; }
+`;
+
+const CSS_GLASS = `
+#apple-glass {
+    position: fixed; left: 0; top: 0; width: 0; height: 0;
+    z-index: 99998; pointer-events: none;
+    opacity: 0;
+    transition: opacity .25s ease, left .12s ease-out, top .12s ease-out, width .12s ease-out, height .12s ease-out;
+    --x: 50%; --y: 50%;
+    background:
+        radial-gradient(120px circle at var(--x) var(--y), hsl(0 0% 100% / .30), hsl(0 0% 100% / .10) 35%, transparent 70%),
+        linear-gradient(180deg, hsl(0 0% 100% / .10), transparent 45%);
+    box-shadow:
+        inset 0 1px 0 hsl(0 0% 100% / .45),
+        inset 0 -1px 1px hsl(0 0% 0% / .25),
+        inset 0 0 0 1px hsl(0 0% 100% / .10);
+    mix-blend-mode: screen;
+}
+#apple-glass.on { opacity: 1; }
+#apple-glass.press { transition: opacity .1s; opacity: .6; }
+`;
+
+/* -------------------------------- Helpers -------------------------------- */
+
+let styleEl: HTMLStyleElement | null = null;
+let trafficEl: HTMLDivElement | null = null;
+let bannerBox: HTMLDivElement | null = null;
+let observer: MutationObserver | null = null;
+const cleanups: (() => void)[] = [];
+
+function native(): any {
+    return (window as any).DiscordNative;
+}
+
+/* ---------------------------- Traffic lights ---------------------------- */
+
+function placeTraffic() {
+    if (!trafficEl) return;
+    const win = document.querySelector<HTMLElement>('[class*="winButton"]');
+    const r = win?.getBoundingClientRect();
+    const barCenter = r && r.height ? r.top + r.height / 2 : 16;
+    trafficEl.style.top = `${Math.max(4, barCenter - 6.5)}px`;
+}
+
+function startTraffic() {
+    trafficEl = document.createElement("div");
+    trafficEl.id = "apple-traffic";
+    const mk = (cls: string, sym: string, title: string, fn: () => void) => {
+        const b = document.createElement("button");
+        b.className = cls;
+        b.textContent = sym;
+        b.title = title;
+        b.addEventListener("click", e => { e.stopPropagation(); fn(); });
+        trafficEl!.appendChild(b);
+    };
+    mk("close", "×", "Close", () => native()?.window?.close());
+    mk("min", "−", "Minimize", () => native()?.window?.minimize());
+    mk("max", "+", "Zoom", () => native()?.window?.maximize());
+    document.body.appendChild(trafficEl);
+
+    placeTraffic();
+    const t = setInterval(placeTraffic, 2000);
+    window.addEventListener("resize", placeTraffic);
+    cleanups.push(() => { clearInterval(t); window.removeEventListener("resize", placeTraffic); });
+}
+
+/* --------------------------------- Dock --------------------------------- */
+
+let dockFrame = 0;
+let lastMouse: MouseEvent | null = null;
+let dockActive = false;
+
+function resetDock() {
+    document.querySelectorAll<HTMLElement>('[data-list-item-id^="guildsnav___"]').forEach(el => el.style.transform = "");
+}
+
+function updateDock() {
+    dockFrame = 0;
+    const e = lastMouse;
+    if (!e) return;
+    const items = document.querySelectorAll<HTMLElement>('[data-list-item-id^="guildsnav___"]');
+    if (!items.length) return;
+
+    const nav = items[0].closest("nav") ?? items[0].parentElement!;
+    const navRect = nav.getBoundingClientRect();
+    const inside = e.clientX >= navRect.left && e.clientX <= navRect.right + 10
+        && e.clientY >= navRect.top && e.clientY <= navRect.bottom;
+
+    if (!inside) {
+        if (dockActive) { resetDock(); dockActive = false; }
+        return;
+    }
+    dockActive = true;
+
+    const RANGE = 110;   // how many pixels above/below the cursor are affected
+    const MAX = 0.32;    // maximum growth (0.32 = +32%)
+    items.forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < navRect.top - RANGE || r.top > navRect.bottom + RANGE) return;
+        const d = Math.abs(e.clientY - (r.top + r.height / 2));
+        const k = Math.max(0, 1 - d / RANGE);
+        const s = 1 + MAX * k * k * (3 - 2 * k); // smoothstep for a soft falloff
+        el.style.transform = s > 1.001 ? `scale(${s.toFixed(3)})` : "";
+    });
+}
+
+function onDockMove(e: MouseEvent) {
+    lastMouse = e;
+    if (!dockFrame) dockFrame = requestAnimationFrame(updateDock);
+}
+
+function startDock() {
+    document.addEventListener("mousemove", onDockMove, { passive: true });
+    const leave = () => { resetDock(); dockActive = false; };
+    document.addEventListener("mouseleave", leave);
+    cleanups.push(() => {
+        document.removeEventListener("mousemove", onDockMove);
+        document.removeEventListener("mouseleave", leave);
+        if (dockFrame) cancelAnimationFrame(dockFrame);
+        resetDock();
+    });
+}
+
+/* ------------------------------ Delivered ------------------------------ */
+
+function updateDelivered() {
+    const existing = Array.from(document.querySelectorAll<HTMLElement>(".apple-delivered"));
+    let target: HTMLElement | null = null;
+
+    if (location.pathname.startsWith("/channels/@me/")) {
+        const items = document.querySelectorAll<HTMLElement>('li[id^="chat-messages-"]');
+        const last = items[items.length - 1];
+        if (last) {
+            const parts = last.id.split("-"); // chat-messages-<channel>-<message>
+            const msg = MessageStore.getMessage(parts[2], parts[3]);
+            const me = UserStore.getCurrentUser()?.id;
+            if (msg && me && msg.author?.id === me) target = last;
+        }
+    }
+
+    // do nothing if already correct (otherwise we would loop forever)
+    if (target && existing.length === 1 && existing[0].parentElement === target) return;
+    if (!target && !existing.length) return;
+
+    existing.forEach(el => el.remove());
+    if (target) {
+        const el = document.createElement("div");
+        el.className = "apple-delivered";
+        el.textContent = "Delivered";
+        target.appendChild(el);
+    }
+}
+
+function startDelivered() {
+    let queued = false;
+    observer = new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; updateDelivered(); });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    updateDelivered();
+    cleanups.push(() => {
+        observer?.disconnect();
+        observer = null;
+        document.querySelectorAll(".apple-delivered").forEach(el => el.remove());
+    });
+}
+
+/* -------------------------------- Banners -------------------------------- */
+
+let audioCtx: AudioContext | null = null;
+
+function playPop() {
+    const url = settings.store.customSoundUrl?.trim();
+    if (url) {
+        const a = new Audio(url);
+        a.volume = 0.6;
+        a.play().catch(() => { });
+        return;
+    }
+    // Mac-style "pop" synthesized here (not an Apple sound file)
+    try {
+        audioCtx ??= new AudioContext();
+        const t = audioCtx.currentTime;
+        [[1046.5, 0], [1568, 0.07]].forEach(([f, d]) => {
+            const o = audioCtx!.createOscillator();
+            const g = audioCtx!.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(f, t + d);
+            g.gain.setValueAtTime(0, t + d);
+            g.gain.linearRampToValueAtTime(0.18, t + d + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.35);
+            o.connect(g).connect(audioCtx!.destination);
+            o.start(t + d);
+            o.stop(t + d + 0.4);
+        });
+    } catch { }
+}
+
+function avatarUrl(user: any) {
+    if (user.avatar) return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`;
+    let i = 0;
+    try { i = Number((BigInt(user.id) >> 22n) % 6n); } catch { }
+    return `https://cdn.discordapp.com/embed/avatars/${i}.png`;
+}
+
+function showBanner(message: any, channel: any) {
+    if (!bannerBox) {
+        bannerBox = document.createElement("div");
+        bannerBox.id = "apple-banners";
+        document.body.appendChild(bannerBox);
+    }
+
+    const author = message.author;
+    const b = document.createElement("div");
+    b.className = "apple-banner";
+
+    const img = document.createElement("img");
+    img.src = avatarUrl(author);
+
+    const text = document.createElement("div");
+    text.className = "ab-text";
+
+    const top = document.createElement("div");
+    top.className = "ab-top";
+    const name = document.createElement("div");
+    name.className = "ab-name";
+    name.textContent = author.globalName ?? author.global_name ?? author.username;
+    const time = document.createElement("div");
+    time.className = "ab-time";
+    time.textContent = "now";
+    top.append(name, time);
+    text.appendChild(top);
+
+    if (channel?.guild_id && channel?.name) {
+        const where = document.createElement("div");
+        where.className = "ab-where";
+        where.textContent = `#${channel.name}`;
+        text.appendChild(where);
+    }
+
+    const msg = document.createElement("div");
+    msg.className = "ab-msg";
+    let content: string = message.content || "";
+    if (!content && message.attachments?.length) content = "📎 Attachment";
+    if (!content && message.sticker_items?.length) content = "🏷️ Sticker";
+    if (!content && message.embeds?.length) content = "🔗 Link";
+    msg.textContent = content.length > 160 ? content.slice(0, 160) + "…" : content;
+    text.appendChild(msg);
+
+    b.append(img, text);
+
+    const close = () => {
+        if (b.classList.contains("out")) return;
+        b.classList.add("out");
+        setTimeout(() => b.remove(), 300);
+    };
+    b.addEventListener("click", () => {
+        NavigationRouter.transitionTo(`/channels/${channel?.guild_id ?? "@me"}/${channel?.id ?? message.channel_id}`);
+        close();
+    });
+    setTimeout(close, 5500);
+
+    bannerBox.prepend(b);
+    // at most 3 at a time
+    while (bannerBox.children.length > 3) bannerBox.lastElementChild?.remove();
+
+    if (settings.store.bannerSound) playPop();
+}
+
+function onMessageCreate({ message, channelId, optimistic }: any) {
+    if (optimistic || !settings.store.banners || !message?.author) return;
+    const me = UserStore.getCurrentUser();
+    if (!me || message.author.id === me.id) return;
+
+    const channel = ChannelStore.getChannel(channelId);
+    const isDM = channel && (channel.type === 1 || channel.type === 3);
+    const mentioned = message.mentions?.some((u: any) => (u?.id ?? u) === me.id);
+    if (!isDM && !mentioned) return;
+
+    // skip if you are already looking at that channel
+    if (SelectedChannelStore.getChannelId() === channelId && document.hasFocus()) return;
+
+    showBanner(message, channel);
+}
+
+/* --------------------------- Message animation --------------------------- */
+
+const freshIds = new Map<string, boolean>(); // message id -> is it mine
+
+function rememberFresh(message: any) {
+    if (!message?.id) return;
+    const me = UserStore.getCurrentUser()?.id;
+    freshIds.set(String(message.id), message.author?.id === me);
+    if (message.nonce) freshIds.set(String(message.nonce), message.author?.id === me);
+    setTimeout(() => { freshIds.delete(String(message.id)); if (message.nonce) freshIds.delete(String(message.nonce)); }, 4000);
+}
+
+function animateIfFresh(li: HTMLElement) {
+    const id = li.id.split("-")[3];
+    if (!id || !freshIds.has(id) || li.classList.contains("apple-new")) return;
+    li.classList.add("apple-new");
+    if (freshIds.get(id)) li.classList.add("apple-mine");
+    freshIds.delete(id);
+}
+
+function startMsgAnim() {
+    const obs = new MutationObserver(muts => {
+        if (!freshIds.size) return;
+        for (const m of muts) m.addedNodes.forEach(n => {
+            if (!(n instanceof HTMLElement)) return;
+            if (n.matches('li[id^="chat-messages-"]')) animateIfFresh(n);
+            else n.querySelectorAll?.<HTMLElement>('li[id^="chat-messages-"]').forEach(animateIfFresh);
+        });
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+    cleanups.push(() => obs.disconnect());
+}
+
+/* ----------------------------- Dynamic Island ----------------------------- */
+
+let islandEl: HTMLDivElement | null = null;
+let islandTimer: any = null;
+const typingShown = new Map<string, number>();
+
+interface IslandContent {
+    left: string;            // image URL or emoji
+    square?: boolean;        // square (album cover)
+    title: string;
+    sub?: string;
+    right?: "dots" | "wave" | { color: string; };
+    time?: number;
+    onClick?: () => void;
+}
+
+function islandIdle() {
+    if (!islandEl) return;
+    islandEl.classList.remove("open");
+    if (!settings.store.islandAlwaysVisible) islandEl.classList.add("hidden");
+    islandEl.onclick = null;
+}
+
+function showIsland(c: IslandContent) {
+    if (!islandEl) return;
+    islandEl.replaceChildren();
+
+    let left: HTMLElement;
+    if (/^https?:/.test(c.left)) {
+        const img = document.createElement("img");
+        img.src = c.left;
+        left = img;
+    } else {
+        left = document.createElement("div");
+        left.textContent = c.left;
+    }
+    left.className = "ai-left" + (c.square ? " square" : "");
+
+    const text = document.createElement("div");
+    text.className = "ai-text";
+    const t = document.createElement("div");
+    t.className = "ai-title";
+    t.textContent = c.title;
+    text.appendChild(t);
+    if (c.sub) {
+        const sEl = document.createElement("div");
+        sEl.className = "ai-sub";
+        sEl.textContent = c.sub;
+        text.appendChild(sEl);
+    }
+
+    const right = document.createElement("div");
+    right.className = "ai-right";
+    if (c.right === "dots" || c.right === "wave") {
+        right.classList.add(c.right);
+        for (let i = 0; i < (c.right === "wave" ? 4 : 3); i++) right.appendChild(document.createElement("i"));
+    } else if (c.right) {
+        const d = document.createElement("span");
+        d.className = "dot";
+        d.style.background = c.right.color;
+        right.appendChild(d);
+    }
+
+    islandEl.append(left, text, right);
+    islandEl.onclick = c.onClick ? () => { c.onClick!(); islandIdle(); } : null;
+    islandEl.classList.remove("hidden");
+    // next frame, so the expand animation plays
+    requestAnimationFrame(() => islandEl?.classList.add("open"));
+
+    clearTimeout(islandTimer);
+    islandTimer = setTimeout(islandIdle, c.time ?? 3500);
+}
+
+function userName(id: string) {
+    const u: any = UserStore.getUser(id);
+    return u?.globalName ?? u?.global_name ?? u?.username ?? "Someone";
+}
+
+function startIsland() {
+    islandEl = document.createElement("div");
+    islandEl.id = "apple-island";
+    if (!settings.store.islandAlwaysVisible) islandEl.classList.add("hidden");
+    document.body.appendChild(islandEl);
+    cleanups.push(() => clearTimeout(islandTimer));
+}
+
+const islandFlux = {
+    TYPING_START({ channelId, userId }: any) {
+        if (!islandEl) return;
+        const me = UserStore.getCurrentUser()?.id;
+        if (!userId || userId === me) return;
+        const ch: any = ChannelStore.getChannel(channelId);
+        const isDM = ch && (ch.type === 1 || ch.type === 3);
+        if (!isDM && SelectedChannelStore.getChannelId() !== channelId) return;
+        // show the same person at most once every 10 s
+        const now = Date.now();
+        if ((typingShown.get(userId) ?? 0) > now - 10000) return;
+        typingShown.set(userId, now);
+        const u: any = UserStore.getUser(userId);
+        showIsland({
+            left: u ? avatarUrl(u) : "💬",
+            title: userName(userId),
+            sub: isDM ? "is typing…" : `is typing in #${ch?.name ?? ""}`,
+            right: "dots",
+            onClick: () => NavigationRouter.transitionTo(`/channels/${ch?.guild_id ?? "@me"}/${channelId}`)
+        });
+    },
+
+    VOICE_STATE_UPDATES({ voiceStates }: any) {
+        if (!islandEl || !Array.isArray(voiceStates)) return;
+        const me = UserStore.getCurrentUser()?.id;
+        const myVc = SelectedChannelStore.getVoiceChannelId();
+        for (const vs of voiceStates) {
+            const { userId, channelId, oldChannelId } = vs;
+            if (userId === me) {
+                if (channelId && channelId !== oldChannelId) {
+                    const ch: any = ChannelStore.getChannel(channelId);
+                    showIsland({ left: "🔊", title: "Connected", sub: ch?.name ?? "", right: { color: "#30d158" } });
+                } else if (!channelId && oldChannelId) {
+                    showIsland({ left: "📴", title: "Disconnected", right: { color: "#ff453a" } });
+                }
+                continue;
+            }
+            if (!myVc || channelId === oldChannelId) continue;
+            const u: any = UserStore.getUser(userId);
+            if (channelId === myVc) {
+                showIsland({ left: u ? avatarUrl(u) : "🔊", title: userName(userId), sub: "joined the call", right: { color: "#30d158" } });
+            } else if (oldChannelId === myVc) {
+                showIsland({ left: u ? avatarUrl(u) : "🔇", title: userName(userId), sub: "left the call", right: { color: "#ff453a" } });
+            }
+        }
+    },
+
+    AUDIO_TOGGLE_SELF_MUTE() {
+        if (!islandEl) return;
+        const chanId = SelectedChannelStore.getVoiceChannelId();
+        const s: any = chanId && VoiceStateStore.getVoiceStateForChannel(chanId);
+        if (!s) return;
+        const willMute = !(s.mute || s.selfMute);
+        showIsland({
+            left: willMute ? "🎙️" : "🎤",
+            title: willMute ? "Microphone muted" : "Microphone unmuted",
+            right: { color: willMute ? "#ff453a" : "#30d158" },
+            time: 1800
+        });
+    },
+
+    AUDIO_TOGGLE_SELF_DEAF() {
+        if (!islandEl) return;
+        const chanId = SelectedChannelStore.getVoiceChannelId();
+        const s: any = chanId && VoiceStateStore.getVoiceStateForChannel(chanId);
+        if (!s) return;
+        const willDeaf = !(s.deaf || s.selfDeaf);
+        showIsland({
+            left: willDeaf ? "🔇" : "🎧",
+            title: willDeaf ? "Deafened" : "Undeafened",
+            right: { color: willDeaf ? "#ff453a" : "#30d158" },
+            time: 1800
+        });
+    }
+};
+
+let lastTrackId: string | null = null;
+function onSpotify(e: any) {
+    if (!islandEl) return;
+    const track = e?.track;
+    if (!track || !e.isPlaying) return;
+    if (track.id === lastTrackId) return;
+    lastTrackId = track.id;
+    const art = track.album?.image?.url ?? track.album?.images?.[0]?.url;
+    showIsland({
+        left: art ?? "🎵",
+        square: !!art,
+        title: track.name ?? "Spotify",
+        sub: track.artists?.map((a: any) => a.name).join(", ") ?? "",
+        right: "wave",
+        time: 5000
+    });
+}
+
+/* ------------------------------ Liquid Glass ------------------------------ */
+
+const GLASS_TARGETS = 'button, [role="button"], [role="tab"], [role="menuitem"], a[href], [data-list-item-id], [class*="button_"]';
+let glassEl: HTMLDivElement | null = null;
+let glassTarget: HTMLElement | null = null;
+let glassFrame = 0;
+let glassMouse: { x: number; y: number; t: EventTarget | null; } | null = null;
+
+function glassUpdate() {
+    glassFrame = 0;
+    if (!glassEl || !glassMouse) return;
+
+    const from = glassMouse.t instanceof Element ? glassMouse.t : null;
+    let el = from?.closest<HTMLElement>(GLASS_TARGETS) ?? null;
+    if (el?.closest("#apple-glass, #apple-island, #apple-traffic, .apple-banner")) el = null;
+
+    const r = el?.getBoundingClientRect();
+    // skip tiny things and big areas (whole messages, panels)
+    if (!el || !r || r.width < 18 || r.height < 14 || r.width > 520 || r.height > 140) {
+        glassEl.classList.remove("on");
+        glassTarget = null;
+        return;
+    }
+
+    if (el !== glassTarget) {
+        glassTarget = el;
+        const cs = getComputedStyle(el);
+        glassEl.style.borderRadius = cs.borderRadius !== "0px" ? cs.borderRadius : "10px";
+    }
+    glassEl.style.left = `${r.left}px`;
+    glassEl.style.top = `${r.top}px`;
+    glassEl.style.width = `${r.width}px`;
+    glassEl.style.height = `${r.height}px`;
+    glassEl.style.setProperty("--x", `${glassMouse.x - r.left}px`);
+    glassEl.style.setProperty("--y", `${glassMouse.y - r.top}px`);
+    glassEl.classList.add("on");
+}
+
+function glassMove(e: PointerEvent) {
+    glassMouse = { x: e.clientX, y: e.clientY, t: e.target };
+    if (!glassFrame) glassFrame = requestAnimationFrame(glassUpdate);
+}
+
+function startGlass() {
+    glassEl = document.createElement("div");
+    glassEl.id = "apple-glass";
+    document.body.appendChild(glassEl);
+
+    const down = () => glassEl?.classList.add("press");
+    const up = () => glassEl?.classList.remove("press");
+    const hide = () => { glassEl?.classList.remove("on"); glassTarget = null; };
+    const onScroll = () => { if (glassMouse && !glassFrame) glassFrame = requestAnimationFrame(glassUpdate); };
+
+    document.addEventListener("pointermove", glassMove, { passive: true });
+    document.addEventListener("pointerdown", down, { passive: true });
+    document.addEventListener("pointerup", up, { passive: true });
+    document.addEventListener("pointerleave", hide);
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    cleanups.push(() => {
+        document.removeEventListener("pointermove", glassMove);
+        document.removeEventListener("pointerdown", down);
+        document.removeEventListener("pointerup", up);
+        document.removeEventListener("pointerleave", hide);
+        document.removeEventListener("scroll", onScroll, { capture: true });
+        if (glassFrame) cancelAnimationFrame(glassFrame);
+        glassEl?.remove(); glassEl = null;
+    });
+}
+
+/* --------------------------------- Plugin --------------------------------- */
+
+export default definePlugin({
+    name: "AppleUI",
+    description: "macOS / iMessage style: traffic lights on the left, Dock, Spotlight, Delivered, typing bubble, right-aligned messages, banners, message animation, Dynamic Island, Liquid Glass hover",
+    authors: [{ name: "OnlyAndOneJosh", id: 0n }],
+    dependencies: ["ThemeAttributes"],
+    enabledByDefault: true,
+    settings,
+
+    flux: {
+        MESSAGE_CREATE(e: any) {
+            if (settings.store.messageAnim && e?.channelId === SelectedChannelStore.getChannelId()) rememberFresh(e.message);
+            onMessageCreate(e);
+        },
+        TYPING_START(e: any) { islandFlux.TYPING_START(e); },
+        VOICE_STATE_UPDATES(e: any) { islandFlux.VOICE_STATE_UPDATES(e); },
+        AUDIO_TOGGLE_SELF_MUTE() { islandFlux.AUDIO_TOGGLE_SELF_MUTE(); },
+        AUDIO_TOGGLE_SELF_DEAF() { islandFlux.AUDIO_TOGGLE_SELF_DEAF(); },
+        SPOTIFY_PLAYER_STATE(e: any) { onSpotify(e); }
+    },
+
+    start() {
+        const s = settings.store;
+        let css = CSS_BANNER;
+        if (s.trafficLights) css += CSS_TRAFFIC;
+        if (s.dock) css += CSS_DOCK;
+        if (s.spotlight) css += CSS_SPOTLIGHT;
+        if (s.delivered) css += CSS_DELIVERED;
+        if (s.typingBubble) css += CSS_TYPING;
+        if (s.rightAlign) css += CSS_RIGHT;
+        if (s.messageAnim) css += CSS_MSG_ANIM;
+        if (s.island) css += CSS_ISLAND;
+        if (s.liquidGlass) css += CSS_GLASS;
+
+        styleEl = document.createElement("style");
+        styleEl.id = "apple-ui-css";
+        styleEl.textContent = css;
+        document.head.appendChild(styleEl);
+
+        if (s.trafficLights) startTraffic();
+        if (s.dock) startDock();
+        if (s.delivered) startDelivered();
+        if (s.messageAnim) startMsgAnim();
+        if (s.island) startIsland();
+        if (s.liquidGlass) startGlass();
+    },
+
+    stop() {
+        cleanups.splice(0).forEach(fn => { try { fn(); } catch { } });
+        styleEl?.remove(); styleEl = null;
+        trafficEl?.remove(); trafficEl = null;
+        bannerBox?.remove(); bannerBox = null;
+        islandEl?.remove(); islandEl = null;
+    }
+});
