@@ -23,6 +23,7 @@ import { startLaunchpad } from "./launchpad";
 import { startMenuBar } from "./menuBar";
 import { confetti, isConfetti, isSlam, slam, startEffects, startTapbacks } from "./messageExtras";
 import { pushNotification, startNotificationCenter } from "./notificationCenter";
+import { startDesktopNotifications } from "./desktopNotifications";
 import { startDiscordSounds } from "./discordSounds";
 import { startQuickLook } from "./quickLook";
 import SoundsTab, { SpeakerIcon } from "./SoundsTab";
@@ -943,6 +944,7 @@ export default definePlugin({
             if (i !== -1) SettingsPlugin.customEntries.splice(i, 1);
         });
         cleanups.push(startDiscordSounds());
+        cleanups.push(startDesktopNotifications());
 
         // macOS / iMessage extras
         cleanups.push(startControlCenter());

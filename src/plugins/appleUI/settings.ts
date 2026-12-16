@@ -170,6 +170,11 @@ export const settings = definePluginSettings({
         default: false,
         restartNeeded: true
     },
+    desktopBanners: {
+        type: OptionType.BOOLEAN,
+        description: "When Discord is in the background, show macOS-style banners in the screen corner instead of Windows notifications",
+        default: true
+    },
     /* ---- Sounds tab (hidden here, shown in Settings → Sounds) ---- */
     soundVolume: {
         type: OptionType.SLIDER,
