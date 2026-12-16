@@ -42,21 +42,33 @@ jobs:
               run: |
                   rm -rf dist/*-unpacked dist/vendor Vencord.user.css vencordDesktopRenderer.css vencordDesktopRenderer.css.map
 
-            - name: Add installer to release files
+            - name: Publish releases
+              # "devbuild" is the public release people see: only the installer (+ source code).
+              # "build" is a hidden pre-release with the files the installer and the
+              # built-in updater download. The updater reads the commit hash from the
+              # last word of its name ("AppleCord build <hash>").
               run: |
-                  cp installer/AppleCord-Installer.bat dist/
-                  cp installer/install.ps1 dist/
+                  HASH=$(git rev-parse --short HEAD)
 
-            - name: Publish release
-              # The built-in updater reads the newest release and takes the
-              # commit hash from the last word of its name ("AppleCord <hash>").
-              run: |
-                  TAG=devbuild
-                  NAME="AppleCord $(git rev-parse --short HEAD)"
-                  if ! gh release view "$TAG" >/dev/null 2>&1; then
-                      gh release create "$TAG" --title "$NAME" --notes "Automatic AppleCord build. Download AppleCord-Installer.bat and run it to install." --latest
+                  # hidden release with the update files
+                  if ! gh release view build >/dev/null 2>&1; then
+                      gh release create build --prerelease --title "AppleCord build $HASH" --notes "Update files used by the AppleCord installer and updater. You don't need to download anything here - use AppleCord-Installer.bat from the latest release."
                   fi
-                  gh release upload "$TAG" --clobber dist/*
-                  gh release edit "$TAG" --title "$NAME" --latest
+                  gh release upload build --clobber dist/patcher.js dist/preload.js dist/renderer.js dist/renderer.css
+                  gh release edit build --prerelease --title "AppleCord build $HASH"
+
+                  # public release with only the installer
+                  if ! gh release view devbuild >/dev/null 2>&1; then
+                      gh release create devbuild --title "AppleCord" --notes "x" --latest
+                  fi
+                  for a in $(gh release view devbuild --json assets -q '.assets[].name'); do
+                      if [ "$a" != "AppleCord-Installer.bat" ]; then gh release delete-asset devbuild "$a" -y; fi
+                  done
+                  gh release upload devbuild --clobber installer/AppleCord-Installer.bat
+                  printf '%s\n\n%s\n\n%s\n' \
+                      "Apple / macOS style Discord, based on Vencord." \
+                      "**Install:** download **AppleCord-Installer.bat**, run it and choose **1**. Choose **2** to uninstall." \
+                      "AppleCord updates itself automatically." > notes.md
+                  gh release edit devbuild --latest --title "AppleCord" --notes-file notes.md
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

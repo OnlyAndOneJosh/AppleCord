@@ -7,7 +7,7 @@ param([switch]$Uninstall)
 
 $ErrorActionPreference = "Stop"
 $Repo     = "OnlyAndOneJosh/AppleCord"
-$Release  = "https://github.com/$Repo/releases/download/devbuild"
+$Release  = "https://github.com/$Repo/releases/download/build"
 $DistDir  = Join-Path $env:APPDATA "AppleCord\dist"
 $Files    = @("patcher.js", "preload.js", "renderer.js", "renderer.css")
 $Flavors  = @("Discord", "DiscordPTB", "DiscordCanary")

@@ -56,7 +56,7 @@ async function listUpdates() {
 }
 
 async function fetchUpdate() {
-    const data = await githubGet("/releases/latest");
+    const data = await githubGet("/releases/tags/build") // AppleCord: update files live in the hidden "build" release;
 
     const hash = data.name.slice(data.name.lastIndexOf(" ") + 1);
     if (hash === gitHash)
