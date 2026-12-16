@@ -158,6 +158,12 @@ export const settings = definePluginSettings({
         default: true,
         restartNeeded: true
     },
+    contactCards: {
+        type: OptionType.BOOLEAN,
+        description: "Profiles look like iOS contact cards (glass, grouped sections)",
+        default: true,
+        restartNeeded: true
+    },
     /* ---- Sounds tab (hidden here, shown in Settings → Sounds) ---- */
     soundVolume: {
         type: OptionType.SLIDER,

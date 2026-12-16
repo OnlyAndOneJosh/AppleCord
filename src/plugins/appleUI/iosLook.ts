@@ -125,3 +125,109 @@ export function startSheets() {
     obs.observe(layers, { childList: true, subtree: true });
     return () => { obs.disconnect(); remove(); };
 }
+
+/* ------------------------- profiles as iOS contact cards ------------------------- */
+
+const CONTACT_CSS = `
+.apple-contact {
+    /* turn the custom profile colors into Apple glass */
+    --profile-gradient-primary-color: hsl(0 0% 13% / .55) !important;
+    --profile-gradient-secondary-color: hsl(0 0% 9% / .55) !important;
+    --profile-gradient-overlay-color: transparent !important;
+    --profile-gradient-button-color: #0a84ff !important;
+    --profile-avatar-border-color: hsl(0 0% 12%) !important;
+    --profile-body-background-color: transparent !important;
+    --profile-body-background-hover: hsl(0 0% 100% / .08) !important;
+    --profile-body-divider-color: hsl(0 0% 100% / .08) !important;
+    --profile-body-border-color: transparent !important;
+    --profile-role-pill-background-color: hsl(0 0% 100% / .1) !important;
+    --profile-role-pill-border-color: transparent !important;
+    --profile-note-background-color: hsl(0 0% 100% / .07) !important;
+    --profile-message-input-border-color: hsl(0 0% 100% / .15) !important;
+
+    background: hsl(0 0% 11% / .72) !important;
+    backdrop-filter: blur(40px) saturate(1.8) !important;
+    border: 1px solid hsl(0 0% 100% / .1) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 24px 60px hsl(0 0% 0% / .55), inset 0 1px 0 hsl(0 0% 100% / .12) !important;
+    overflow: hidden !important;
+    animation: appleContact .3s cubic-bezier(.2,.9,.3,1.15);
+}
+@keyframes appleContact { from { opacity: 0; transform: scale(.94) translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* no theme colors underneath the glass */
+.apple-contact [class*="custom-theme-background"],
+.apple-contact [class*="custom-profile-theme"],
+.apple-contact [class*="overlay_"],
+.apple-contact [class*="inner_"] {
+    background: transparent !important;
+    border: none !important;
+}
+
+/* the banner fades into the glass */
+.apple-contact [class*="banner"] {
+    -webkit-mask-image: linear-gradient(#000 55%, transparent);
+    mask-image: linear-gradient(#000 55%, transparent);
+}
+
+/* sections look like grouped iOS cells */
+.apple-contact [class*="card_"],
+.apple-contact [class*="activity_"],
+.apple-contact [class*="section_"][class*="box"],
+.apple-contact [class*="collection"] {
+    background: hsl(0 0% 100% / .07) !important;
+    border: none !important;
+    border-radius: 14px !important;
+}
+.apple-contact [class*="card_"]:hover { background: hsl(0 0% 100% / .11) !important; }
+
+/* role pills as small capsules */
+.apple-contact [class*="role_"], .apple-contact [class*="rolePill"] {
+    border-radius: 10px !important;
+    border: none !important;
+    background: hsl(0 0% 100% / .1) !important;
+}
+
+/* buttons */
+.apple-contact button[class*="primary"], .apple-contact [class*="button"][class*="filled"] {
+    border-radius: 12px !important;
+    background: #0a84ff !important;
+}
+.apple-contact button { border-radius: 12px !important; }
+
+/* Spotify / progress bars in Apple style */
+.apple-contact [class*="bar_"], .apple-contact [class*="progress"] {
+    border-radius: 3px !important;
+}
+`;
+
+/** profile popouts: the card is the first rounded element that holds a banner and an avatar */
+function markContacts(root: ParentNode) {
+    root.querySelectorAll<HTMLElement>('[id^="popout_"], [class*="layerContainer"] [role="dialog"]').forEach(p => {
+        if (p.querySelector(".apple-contact")) return;
+        if (!p.querySelector('[class*="banner"]') || !p.querySelector('[class*="avatar"]')) return;
+        let card: HTMLElement | null = p;
+        for (let i = 0; i < 6 && card; i++) {
+            const cs = getComputedStyle(card);
+            if (cs.borderRadius !== "0px" && card.offsetWidth > 200) break;
+            card = card.firstElementChild as HTMLElement | null;
+        }
+        if (card && card.offsetWidth > 200) card.classList.add("apple-contact");
+    });
+}
+
+export function startContactCards() {
+    const remove = addStyle(CONTACT_CSS);
+    const obs = new MutationObserver(muts => {
+        for (const m of muts) m.addedNodes.forEach(n => {
+            if (!(n instanceof HTMLElement) || !n.closest('[class*="layerContainer"]')) return;
+            requestAnimationFrame(() => markContacts(n.closest('[class*="layerContainer"]') ?? n));
+        });
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+    return () => {
+        obs.disconnect();
+        document.querySelectorAll(".apple-contact").forEach(e => e.classList.remove("apple-contact"));
+        remove();
+    };
+}

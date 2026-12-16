@@ -29,6 +29,7 @@ AppleCord is Vencord with an Apple look and a few extra plugins built in and tur
 - Quick Look: hover an image or video and press **Space**
 - Settings sidebar styled like macOS System Settings
 - iOS app icon look for servers (squircle + red badge), macOS tooltips and sheet-style dialogs
+- Profiles look like iOS contact cards (glass, grouped sections)
 - iMessage tapbacks: double-click a message to react with ❤️ 👍 👎 😂 ‼️ ❓
 - Quick Reply straight from notification banners
 - Message effects: confetti for 🎉 / congrats / happy birthday, Slam for !!!
