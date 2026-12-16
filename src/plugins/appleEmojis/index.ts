@@ -50,11 +50,25 @@ function appleUrl(emoji: string): Promise<string | null> {
 }
 
 // --- messages, reactions, autocomplete: <img src="/assets/....svg" alt="😂"> ---
+// some places (like the emoji info popout) use ":japanese_goblin:" instead of the emoji itself
+function emojiOf(img: HTMLImageElement): string | null {
+    const raw = img.alt || img.getAttribute("aria-label") || img.dataset.name || "";
+    if (!raw) return null;
+    const m = raw.match(/^:([\w+-]+?)(?:::skin-tone-\d)?:$/);
+    if (m) {
+        try { return EmojiUtils.convertNameToSurrogate(m[1]) || null; } catch { return null; }
+    }
+    // otherwise only real emoji characters (not plain text like "Nitro")
+    return /[^\x00-\x7F]/.test(raw) ? raw : null;
+}
+
 async function fixImg(img: HTMLImageElement) {
-    if (!img.src.includes("/assets/") || !img.alt) return;
+    if (!img.src.includes("/assets/")) return;
     if (img.dataset.appleFailed === img.src) return;
+    const emoji = emojiOf(img);
+    if (!emoji) return;
     const original = img.src;
-    const url = await appleUrl(img.alt);
+    const url = await appleUrl(emoji);
     if (!url) {
         img.dataset.appleFailed = original;
         return;
@@ -89,7 +103,7 @@ async function fixPickerItem(btn: HTMLElement) {
 }
 
 function scan(root: ParentNode) {
-    root.querySelectorAll<HTMLImageElement>('img[src*="/assets/"][alt]').forEach(fixImg);
+    root.querySelectorAll<HTMLImageElement>('img[src*="/assets/"]').forEach(fixImg);
     root.querySelectorAll<HTMLElement>('[data-type="emoji"][data-name]').forEach(fixPickerItem);
 }
 
