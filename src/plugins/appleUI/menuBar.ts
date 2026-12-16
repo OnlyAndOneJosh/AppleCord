@@ -125,7 +125,8 @@ function menus(): Record<string, Item[]> {
         ],
         Help: [
             { label: "AppleCord on GitHub", action: () => openExternal("https://github.com/OnlyAndOneJosh/AppleCord") },
-            { label: "Report a Problem", action: () => openExternal("https://github.com/OnlyAndOneJosh/AppleCord/issues") },
+            { label: "AppleCord Discord Server", action: () => openExternal("https://discord.gg/V858sh8MnH") },
+            { label: "Report a Problem", action: () => openExternal("https://discord.gg/V858sh8MnH") },
             { sep: true },
             { label: "Discord Support", action: () => openExternal("https://support.discord.com") }
         ]

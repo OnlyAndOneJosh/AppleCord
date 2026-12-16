@@ -285,7 +285,7 @@ namespace AppleCord
                 ForeColor = Color.FromArgb(152, 152, 157),
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
-                Bounds = new Rectangle(20, 268, 380, 40)
+                Bounds = new Rectangle(20, 262, 380, 40)
             };
             var credit = new LinkLabel
             {
@@ -299,10 +299,22 @@ namespace AppleCord
             };
             credit.LinkClicked += delegate { Process.Start("https://github.com/" + Core.Repo); };
 
+            var discord = new LinkLabel
+            {
+                Text = "Need help? Join the AppleCord Discord",
+                LinkColor = Blue,
+                ActiveLinkColor = BlueHover,
+                Font = new Font("Segoe UI", 9f),
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Bounds = new Rectangle(0, 304, 420, 22)
+            };
+            discord.LinkClicked += delegate { Process.Start("https://discord.gg/V858sh8MnH"); };
+
             installBtn.Click += delegate { Run(true); };
             uninstallBtn.Click += delegate { Run(false); };
 
-            Controls.AddRange(new Control[] { title, subtitle, found, installBtn, uninstallBtn, status, credit });
+            Controls.AddRange(new Control[] { title, subtitle, found, installBtn, uninstallBtn, status, discord, credit });
             Refresh2();
         }
 

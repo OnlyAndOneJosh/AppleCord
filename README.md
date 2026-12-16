@@ -2,6 +2,8 @@
 
 An Apple / macOS style Discord client mod, based on [Vencord](https://github.com/Vendicated/Vencord).
 
+**💬 [Join the AppleCord Discord](https://discord.gg/V858sh8MnH)** - get help, report bugs and suggest features.
+
 AppleCord is Vencord with an Apple look and a few extra plugins built in and turned on by default.
 
 ## Features
@@ -73,6 +75,10 @@ A few antivirus engines flag the installer. These are **false positives**: the d
 - The installer's full source code is in [`installer/AppleCordInstaller.cs`](installer/AppleCordInstaller.cs), and it is built by GitHub Actions from this repository, so you can check exactly what it does.
 
 If you already use Vencord, your settings, themes and plugins carry over.
+
+## Help and bug reports
+
+Found a bug or have an idea? Join the **[AppleCord Discord](https://discord.gg/V858sh8MnH)** and post it there.
 
 ## Good to know
 

@@ -65,10 +65,11 @@ jobs:
                   for a in $(gh release view devbuild --json assets -q '.assets[].name'); do
                       if [ "$a" != "AppleCord-Installer.exe" ]; then gh release delete-asset devbuild "$a" -y; fi
                   done
-                  printf '%s\n\n%s\n\n%s\n\n%s\n' \
+                  printf '%s\n\n%s\n\n%s\n\n%s\n\n%s\n' \
                       "Apple / macOS style Discord, based on Vencord." \
                       "**Install:** download **AppleCord-Installer.exe**, run it and press **Install**. The same app updates or uninstalls AppleCord." \
                       "AppleCord updates itself automatically." \
+                      "💬 **Help, bug reports and ideas:** join the [AppleCord Discord](https://discord.gg/V858sh8MnH)." \
                       "Some antivirus engines flag the installer with generic machine-learning detections - these are false positives. See the [VirusTotal report](https://www.virustotal.com/gui/file/0e159efc3d994100a6303ea07b5bb863c9a721498f5c031b47043510c1a11cc5) and the source code in installer/AppleCordInstaller.cs." > notes.md
                   gh release edit devbuild --latest --title "AppleCord" --notes-file notes.md
               env:
