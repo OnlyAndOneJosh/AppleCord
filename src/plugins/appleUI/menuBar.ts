@@ -7,7 +7,7 @@ import { toggleControlCenter, toggleFocus } from "./controlCenter";
 import { openLaunchpad } from "./launchpad";
 import { toggleNotificationCenter } from "./notificationCenter";
 import { settings } from "./settings";
-import { addStyle, closePopovers, el, native, onOutside, openExternal, shared, titleBarCenter } from "./util";
+import { addStyle, afterTrafficLights, closePopovers, el, native, onOutside, openExternal, shared, titleBarCenter } from "./util";
 
 interface Item { label?: string; key?: string; action?: () => void; sep?: true; }
 
@@ -162,7 +162,7 @@ function place() {
     if (!bar || !right) return;
     const top = Math.max(2, titleBarCenter() - 11);
     bar.style.top = right.style.top = `${top}px`;
-    bar.style.left = settings.store.trafficLights ? "84px" : "12px";
+    bar.style.left = `${afterTrafficLights(12)}px`;
     right.style.right = settings.store.trafficLights ? "12px" : "150px";
 }
 

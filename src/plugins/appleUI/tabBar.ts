@@ -8,8 +8,7 @@
 import * as DataStore from "@api/DataStore";
 import { ChannelStore, GuildStore, IconUtils, NavigationRouter, SelectedChannelStore, SelectedGuildStore, UserStore } from "@webpack/common";
 
-import { settings } from "./settings";
-import { addStyle, avatarUrl, el, titleBarCenter } from "./util";
+import { addStyle, afterTrafficLights, avatarUrl, el, titleBarCenter } from "./util";
 
 interface Tab { path: string; }
 
@@ -163,7 +162,7 @@ export function onTabNavigate() {
 function place() {
     if (!root) return;
     root.style.top = `${Math.max(1, titleBarCenter() - 15)}px`;
-    root.style.left = settings.store.trafficLights ? "80px" : "10px";
+    root.style.left = `${afterTrafficLights()}px`;
 }
 
 function btn(svg: string, title: string, fn: () => void) {

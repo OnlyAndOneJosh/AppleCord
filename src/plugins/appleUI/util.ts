@@ -45,6 +45,14 @@ export function titleBarCenter() {
     return r && r.height ? r.top + r.height / 2 : 16;
 }
 
+/** x position right after the traffic lights (or the window edge if they are off) */
+export function afterTrafficLights(fallback = 10) {
+    const t = document.getElementById("apple-traffic");
+    if (!t) return fallback;
+    const r = t.getBoundingClientRect();
+    return r.width ? Math.round(r.right + 14) : fallback;
+}
+
 /** small shared state between features */
 export const shared = {
     lastTrack: null as null | { name: string; artists: string; art?: string; },
