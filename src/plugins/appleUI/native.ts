@@ -5,7 +5,7 @@
  */
 
 import { RendererSettings } from "@main/settings";
-import { BrowserWindow, IpcMainInvokeEvent, Notification, screen } from "electron";
+import { BrowserWindow, IpcMainInvokeEvent, nativeImage, Notification, screen } from "electron";
 
 const W = 372;
 const H = 92;
@@ -17,7 +17,7 @@ function esc(s: string) {
 }
 
 function page(title: string, body: string, icon: string) {
-    const img = /^https:\/\//.test(icon) ? `<img class="av" src="${esc(icon)}">` : `<div class="av ph">💬</div>`;
+    const img = /^(https:\/\/|data:image\/)/.test(icon) ? `<img class="av" src="${esc(icon)}">` : `<div class="av ph">💬</div>`;
     return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <style>
@@ -112,6 +112,45 @@ function discordWindow() {
     return BrowserWindow.getAllWindows().find(w => !w.isDestroyed() && w.webContents && !w.webContents.getURL().startsWith("data:")) ?? null;
 }
 
+function decode(t: string) {
+    return t.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+        .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&")
+        .trim();
+}
+
+/** image path/URL from the toast -> something our banner page can show */
+function toImage(src: string) {
+    if (!src) return "";
+    if (/^https:\/\//.test(src)) return src;
+    try {
+        const path = decodeURIComponent(src.replace(/^file:\/\/\/?/, ""));
+        const img = nativeImage.createFromPath(path);
+        if (!img.isEmpty()) return img.resize({ width: 80, height: 80 }).toDataURL();
+    } catch { }
+    return "";
+}
+
+/**
+ * Discord builds its Windows notifications as "toast XML", so title and body are
+ * empty and the real text (and avatar) are inside the XML.
+ */
+function readNotification(n: Notification) {
+    let title = n.title || "";
+    let body = n.body || "";
+    let icon = "";
+    try {
+        const xml: string = (n as any).toastXml || "";
+        if (xml) {
+            const texts = [...xml.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map(m => decode(m[1])).filter(Boolean);
+            if (!title && texts[0]) title = texts[0];
+            if (!body && texts.length > 1) body = texts.slice(1).join("\n");
+            const img = xml.match(/<image[^>]*src="([^"]+)"/);
+            if (img) icon = toImage(decode(img[1]));
+        }
+    } catch { }
+    return { title: title || "Discord", body, icon };
+}
+
 const originalShow = Notification.prototype.show;
 Notification.prototype.show = function (this: Notification) {
     let s: any;
@@ -121,9 +160,8 @@ Notification.prototype.show = function (this: Notification) {
     if (s?.focus) return; // Focus mode: no banners
 
     const n = this;
-    let icon = "";
-    try { icon = (n as any).__appleIcon ?? ""; } catch { }
-    showBanner(n.title, n.body, icon, discordWindow()).then(r => {
+    const { title, body, icon } = readNotification(n);
+    showBanner(title, body, icon, discordWindow()).then(r => {
         if (r === "click") n.emit("click", {});
         n.emit("close", {});
     });
