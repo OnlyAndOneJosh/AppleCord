@@ -187,6 +187,8 @@ export default definePlugin({
                 Component: ThemesTab,
                 Icon: PaintbrushIcon
             }),
+            // AppleCord: extra tabs (like Sounds) go right after Themes
+            ...this.customEntries.map(buildEntry),
             !IS_UPDATER_DISABLED && UpdaterTab && buildEntry({
                 key: "vencord_updater",
                 title: "Updater",
@@ -213,7 +215,6 @@ export default definePlugin({
                 Component: PatchHelperTab,
                 Icon: PatchHelperIcon
             }),
-            ...this.customEntries.map(buildEntry),
         ].filter(isTruthy);
 
         const vencordSection: SettingsLayoutNode = {

@@ -15,13 +15,16 @@
  * Part of AppleCord
  */
 
+import SettingsPlugin from "@plugins/_core/settings";
 import definePlugin from "@utils/types";
 import { refreshControlCenter, startControlCenter, toggleFocus, onFocusChange } from "./controlCenter";
 import { startLaunchpad } from "./launchpad";
 import { startMenuBar } from "./menuBar";
 import { confetti, isConfetti, isSlam, slam, startEffects, startTapbacks } from "./messageExtras";
 import { pushNotification, startNotificationCenter } from "./notificationCenter";
+import { startDiscordSounds } from "./discordSounds";
 import { startQuickLook } from "./quickLook";
+import SoundsTab, { SpeakerIcon } from "./SoundsTab";
 import { settings } from "./settings";
 import { playBannerSound, playSound } from "./sounds";
 import { startSystemSettings } from "./systemSettings";
@@ -723,11 +726,11 @@ const islandFlux = {
             const { userId, channelId, oldChannelId } = vs;
             if (userId === me) {
                 if (channelId && channelId !== oldChannelId) {
-                    playSound("join");
+                    if (!settings.store.replaceDiscordSounds) playSound("join");
                     const ch: any = ChannelStore.getChannel(channelId);
                     showIsland({ left: "🔊", title: "Connected", sub: ch?.name ?? "", right: { color: "#30d158" } });
                 } else if (!channelId && oldChannelId) {
-                    playSound("leave");
+                    if (!settings.store.replaceDiscordSounds) playSound("leave");
                     showIsland({ left: "📴", title: "Disconnected", right: { color: "#ff453a" } });
                 }
                 continue;
@@ -735,10 +738,10 @@ const islandFlux = {
             if (!myVc || channelId === oldChannelId) continue;
             const u: any = UserStore.getUser(userId);
             if (channelId === myVc) {
-                playSound("join");
+                if (!settings.store.replaceDiscordSounds) playSound("join");
                 showIsland({ left: u ? avatarUrl(u) : "🔊", title: userName(userId), sub: "joined the call", right: { color: "#30d158" } });
             } else if (oldChannelId === myVc) {
-                playSound("leave");
+                if (!settings.store.replaceDiscordSounds) playSound("leave");
                 showIsland({ left: u ? avatarUrl(u) : "🔇", title: userName(userId), sub: "left the call", right: { color: "#ff453a" } });
             }
         }
@@ -885,7 +888,7 @@ export default definePlugin({
         AUDIO_TOGGLE_SELF_MUTE() {
             const chanId = SelectedChannelStore.getVoiceChannelId();
             const st: any = chanId && VoiceStateStore.getVoiceStateForChannel(chanId);
-            if (st) playSound(st.mute || st.selfMute ? "unmute" : "mute");
+            if (st && !settings.store.replaceDiscordSounds) playSound(st.mute || st.selfMute ? "unmute" : "mute");
             islandFlux.AUDIO_TOGGLE_SELF_MUTE();
             refreshControlCenter();
         },
@@ -917,6 +920,16 @@ export default definePlugin({
         if (s.messageAnim || s.effects) startMsgAnim();
         if (s.island) startIsland();
         if (s.liquidGlass) startGlass();
+
+        // Settings → Sounds tab
+        if (!SettingsPlugin.customEntries.some(e => e.key === "applecord_sounds")) {
+            SettingsPlugin.customEntries.push({ key: "applecord_sounds", title: "Sounds", Component: SoundsTab, Icon: SpeakerIcon });
+        }
+        cleanups.push(() => {
+            const i = SettingsPlugin.customEntries.findIndex(e => e.key === "applecord_sounds");
+            if (i !== -1) SettingsPlugin.customEntries.splice(i, 1);
+        });
+        cleanups.push(startDiscordSounds());
 
         // macOS / iMessage extras
         cleanups.push(startControlCenter());

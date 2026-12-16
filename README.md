@@ -31,7 +31,8 @@ AppleCord is Vencord with an Apple look and a few extra plugins built in and tur
 - iMessage tapbacks: double-click a message to react with ❤️ 👍 👎 😂 ‼️ ❓
 - Quick Reply straight from notification banners
 - Message effects: confetti for 🎉 / congrats / happy birthday, Slam for !!!
-- Mac-style sound pack and Focus mode
+- **Sounds tab** in settings: notification sounds (Pop, Glass, Chime, Bubble, Ding, Tri-Tone), call ringtones (Marimba, Ripple, Chimes, Radar), outgoing call sound, volume, and AppleCord sounds replacing Discord's
+- Focus mode
 
 **AppleBoot**
 - Apple-style boot screen instead of Discord's loading spinner

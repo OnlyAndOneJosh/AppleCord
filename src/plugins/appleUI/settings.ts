@@ -79,7 +79,7 @@ export const settings = definePluginSettings({
     },
     appleSounds: {
         type: OptionType.BOOLEAN,
-        description: "Mac-style sounds for sending messages, joining/leaving voice and mute",
+        description: "AppleCord sounds (more options in Settings → Sounds)",
         default: true
     },
     focus: {
@@ -139,5 +139,59 @@ export const settings = definePluginSettings({
         description: "Settings sidebar styled like macOS System Settings (colored icons)",
         default: true,
         restartNeeded: true
-    }
+    },
+    /* ---- Sounds tab (hidden here, shown in Settings → Sounds) ---- */
+    soundVolume: {
+        type: OptionType.SLIDER,
+        description: "AppleCord sound volume",
+        markers: [0, 25, 50, 75, 100],
+        default: 70,
+        stickToMarkers: false,
+        hidden: true
+    },
+    replaceDiscordSounds: {
+        type: OptionType.BOOLEAN,
+        description: "Replace Discord's own sounds with AppleCord's",
+        default: true,
+        hidden: true
+    },
+    notificationSound: {
+        type: OptionType.SELECT,
+        description: "Notification sound",
+        options: [
+            { label: "Pop", value: "pop", default: true },
+            { label: "Glass", value: "glass" },
+            { label: "Chime", value: "chime" },
+            { label: "Bubble", value: "bubble" },
+            { label: "Ding", value: "ding" },
+            { label: "Tri-Tone", value: "tritone" }
+        ],
+        hidden: true
+    },
+    ringtone: {
+        type: OptionType.SELECT,
+        description: "Incoming call ringtone",
+        options: [
+            { label: "Marimba", value: "marimba", default: true },
+            { label: "Ripple", value: "ripple" },
+            { label: "Chimes", value: "chimes" },
+            { label: "Radar", value: "radar" },
+            { label: "Discord default", value: "discord" }
+        ],
+        hidden: true
+    },
+    outgoingTone: {
+        type: OptionType.SELECT,
+        description: "Outgoing call sound",
+        options: [
+            { label: "Soft", value: "soft", default: true },
+            { label: "Pulse", value: "pulse" },
+            { label: "Discord default", value: "discord" }
+        ],
+        hidden: true
+    },
+    soundSent: { type: OptionType.BOOLEAN, description: "Sent message sound", default: true, hidden: true },
+    soundVoice: { type: OptionType.BOOLEAN, description: "Join / leave voice sounds", default: true, hidden: true },
+    soundMute: { type: OptionType.BOOLEAN, description: "Mute / deafen sounds", default: true, hidden: true },
+    soundUi: { type: OptionType.BOOLEAN, description: "Small UI sounds (tapbacks, opening panels)", default: true, hidden: true }
 });
