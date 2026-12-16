@@ -4,7 +4,8 @@
  * instead of Windows toasts, even when Discord is minimized.
  */
 
-import { BrowserWindow, IpcMainInvokeEvent, screen } from "electron";
+import { RendererSettings } from "@main/settings";
+import { BrowserWindow, IpcMainInvokeEvent, Notification, screen } from "electron";
 
 const W = 372;
 const H = 92;
@@ -54,7 +55,11 @@ function layout() {
     });
 }
 
-export function showMacNotification(e: IpcMainInvokeEvent, title: string, body: string, icon: string): Promise<"click" | "close" | "timeout"> {
+export function showMacNotification(e: IpcMainInvokeEvent, title: string, body: string, icon: string) {
+    return showBanner(title, body, icon, BrowserWindow.fromWebContents(e.sender));
+}
+
+function showBanner(title: string, body: string, icon: string, main: BrowserWindow | null): Promise<"click" | "close" | "timeout"> {
     return new Promise(resolve => {
         const win = new BrowserWindow({
             width: W, height: H, frame: false, transparent: true, resizable: false, movable: false,
@@ -72,8 +77,7 @@ export function showMacNotification(e: IpcMainInvokeEvent, title: string, body: 
             done = true;
             clearTimeout(timer);
             if (r === "click") {
-                const main = BrowserWindow.fromWebContents(e.sender);
-                if (main) { if (main.isMinimized()) main.restore(); main.show(); main.focus(); }
+                if (main && !main.isDestroyed()) { if (main.isMinimized()) main.restore(); main.show(); main.focus(); }
             }
             win.webContents.executeJavaScript('document.getElementById("b").classList.add("out")').catch(() => { });
             setTimeout(() => {
@@ -97,3 +101,30 @@ export function showMacNotification(e: IpcMainInvokeEvent, title: string, body: 
         win.on("closed", () => finish("close"));
     });
 }
+
+/* ---------------------------------------------------------------------------
+ * Discord's own Windows notifications are made with Electron's Notification in
+ * this process. When "desktopBanners" is on we show our banner instead and pass
+ * the click back to Discord, so it still opens the right chat.
+ * ------------------------------------------------------------------------- */
+
+function discordWindow() {
+    return BrowserWindow.getAllWindows().find(w => !w.isDestroyed() && w.webContents && !w.webContents.getURL().startsWith("data:")) ?? null;
+}
+
+const originalShow = Notification.prototype.show;
+Notification.prototype.show = function (this: Notification) {
+    let s: any;
+    try { s = RendererSettings.store.plugins?.AppleUI; } catch { }
+    const enabled = s?.enabled !== false && s?.desktopBanners !== false;
+    if (!enabled) return originalShow.call(this);
+    if (s?.focus) return; // Focus mode: no banners
+
+    const n = this;
+    let icon = "";
+    try { icon = (n as any).__appleIcon ?? ""; } catch { }
+    showBanner(n.title, n.body, icon, discordWindow()).then(r => {
+        if (r === "click") n.emit("click", {});
+        n.emit("close", {});
+    });
+};
