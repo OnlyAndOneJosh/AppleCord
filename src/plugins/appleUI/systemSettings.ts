@@ -9,7 +9,10 @@ import { addStyle } from "./util";
 const COLORS: [RegExp, string][] = [
     [/^my account|^account/, "#0a84ff"],
     [/^profile/, "#5e5ce6"],
-    [/^content|^privacy|^data/, "#0a84ff"],
+    [/^content|^privacy|^data|^messaging/, "#0a84ff"],
+    [/^registered|^game overlay/, "#30d158"],
+    [/^system/, "#8e8e93"],
+    [/^phoenix/, "#ff9f0a"],
     [/^family/, "#30d158"],
     [/^authorized|^connections|^devices|^clips/, "#64d2ff"],
     [/^nitro|^server boost|^subscriptions|^gift|^billing|^shop/, "#ff375f"],
