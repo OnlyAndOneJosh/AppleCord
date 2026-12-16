@@ -2,7 +2,7 @@
  * Mac Discord style toolbar next to the traffic lights:
  *   ← →  🔍  [ (avatar) Josh  ✕ ] [ # general ] +
  * Tabs work like in a browser: the active tab follows where you go,
- * "+" opens a new tab with the quick switcher, ✕ closes a tab.
+ * "+" opens a new tab on Friends, ✕ closes a tab.
  */
 
 import * as DataStore from "@api/DataStore";
@@ -138,13 +138,10 @@ function closeTab(i: number) {
     go(active);
 }
 
-/** "+" duplicates the chat you are in, like duplicating a browser tab */
+/** "+" opens a new tab on the Friends page, like Discord for Mac; where you go next stays in that tab */
 function newTab() {
-    const path = tabs[active]?.path ?? currentPath();
-    tabs.splice(active + 1, 0, { path });
-    active++;
-    render();
-    save();
+    tabs.splice(active + 1, 0, { path: "/channels/@me" });
+    go(active + 1);
 }
 
 function render() {
@@ -217,7 +214,7 @@ export function startTabBar() {
         btn(ICONS.search, "Search (Ctrl+K)", () =>
             document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", code: "KeyK", ctrlKey: true, bubbles: true, cancelable: true }))),
         tabsEl,
-        btn(ICONS.plus, "Duplicate Tab (Ctrl+T)", newTab)
+        btn(ICONS.plus, "New Tab (Ctrl+T)", newTab)
     );
     document.body.appendChild(root);
 
