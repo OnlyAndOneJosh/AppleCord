@@ -11,9 +11,14 @@ const ICONS_CSS = `
 /* squircle app icons (iOS uses ~22% corner radius) */
 /* Discord cuts a hole in the icon for the badge with an SVG mask - remove it,
    the badge now sits on top of the icon instead */
-[class*="guilds"] foreignObject,
 [class*="guilds"] svg [mask],
-[data-list-item-id^="guildsnav___"] foreignObject { mask: none !important; -webkit-mask: none !important; }
+[class*="guilds"] foreignObject,
+[data-list-item-id^="guildsnav___"] foreignObject {
+    mask: none !important;
+    -webkit-mask: none !important;
+    /* cut the whole icon (and anything dark behind it) to the squircle shape */
+    clip-path: inset(0 round 11.5px) !important;
+}
 [class*="guilds"] foreignObject > div,
 [class*="guilds"] foreignObject img,
 [data-list-item-id^="guildsnav___"] img,
