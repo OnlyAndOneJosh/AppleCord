@@ -5,150 +5,74 @@
 # AppleCord
 
 **Discord, but it feels like a Mac.**
-An Apple / macOS style Discord client mod, based on [Vencord](https://github.com/Vendicated/Vencord).
 
 [![Download](https://img.shields.io/badge/Download-Installer-0A84FF?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/OnlyAndOneJosh/AppleCord/releases/latest)
 [![Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/V858sh8MnH)
-[![Build](https://img.shields.io/github/actions/workflow/status/OnlyAndOneJosh/AppleCord/build.yml?style=for-the-badge&label=Build&color=30D158)](https://github.com/OnlyAndOneJosh/AppleCord/actions)
-[![License](https://img.shields.io/badge/License-GPL--3.0-8E8E93?style=for-the-badge)](LICENSE)
 
 </div>
 
 ---
 
-## ⬇️ Install (Windows)
+Hey! 👋 I always liked how clean everything looks on a Mac and an iPhone, so I made Discord look and feel the same way. Glass panels, iMessage bubbles, the little red-yellow-green buttons, Apple emoji – all of it, on Windows.
 
-| Step | What to do |
-|:---:|---|
-| **1** | Download **AppleCord-Installer.exe** from the [latest release](https://github.com/OnlyAndOneJosh/AppleCord/releases/latest) |
-| **2** | Run it and press **Install** – it finds Discord, closes it, installs AppleCord and starts Discord again |
-| **3** | *(optional)* For the see-through window: **Settings → AppleCord → Enable window transparency**, then restart Discord |
+AppleCord is built on top of [Vencord](https://github.com/Vendicated/Vencord), so all the Vencord plugins you know are here too.
 
-> [!TIP]
-> AppleCord updates itself. The same installer can also **Update / Repair** or **Uninstall** it.
-> If you already use Vencord, your settings, themes and plugins carry over.
+## How to install
 
-> [!NOTE]
-> Windows may show *"Windows protected your PC"* because the installer is not code-signed. Click **More info → Run anyway**.
+1. Download **AppleCord-Installer.exe** from [here](https://github.com/OnlyAndOneJosh/AppleCord/releases/latest).
+2. Open it and press **Install**. That's it – it closes Discord, sets everything up and opens it again.
 
----
+Want the see-through window? Go to **Settings → AppleCord**, turn on **Enable window transparency** and restart Discord.
 
-## ✨ Features
+AppleCord updates itself, so you only do this once. If you ever want it gone, open the installer again and press **Uninstall**.
 
-### 🎨 Look
+> Windows might say *"Windows protected your PC"*. That's just because the installer isn't signed (a certificate costs money). Click **More info → Run anyway**.
 
-| Feature | What it does |
-|---|---|
-| 🪟 **Glass theme** | Apple blue accent, SF-style font, glass panels and thin macOS scrollbars |
-| 💬 **iMessage bubbles** | Your messages are green, everyone else's are grey, yours sit on the right |
-| 📱 **iOS app icons** | Servers are squircles with a red iOS badge for pings |
-| 👤 **Contact cards** | Profiles look like iOS contact cards |
-| ⚙️ **System Settings** | The settings sidebar gets colored macOS-style icons |
-| 🍎 **Apple emoji** | Apple emoji in messages, reactions, autocomplete and the emoji picker |
-| 🚀 **Boot screen** | Apple-style loading screen instead of Discord's spinner |
-| ❗ **Mentions** | A red shouting **!** badge instead of a full-width highlight |
+## What you get
 
-### 🖥️ macOS
+**It looks like Apple**
+- Glass everywhere, Apple blue and a font that looks like the one on a Mac
+- Your messages in green bubbles on the right, everyone else's in grey – just like iMessage
+- Apple emoji instead of Discord's
+- Server icons shaped like iPhone apps, with the little red number for pings
+- Profiles that look like a contact card on your iPhone
 
-| Feature | How to use it |
-|---|---|
-| 🔴🟡🟢 **Traffic lights** | Window buttons on the left, like macOS |
-| 🗂️ **Tabs** | Back, forward, search and tabs like Discord for Mac – `Ctrl+T` new tab, `Ctrl+W` close, `Ctrl+Tab` switch |
-| 🏝️ **Dynamic Island** | Shows who is typing, voice joins/leaves, mute/deafen and Spotify |
-| 🎛️ **Control Center** | Click **◐** – Focus, microphone, sound, volume and status |
-| 🔔 **Notification Center** | Click the clock – past notifications, Now Playing, friends online |
-| 🚀 **Launchpad** | Press **F4** – all your servers in a big grid |
-| 👁️ **Quick Look** | Hover an image or video and press **Space** |
-| 🔍 **Spotlight** | `Ctrl+K` search, Spotlight style |
-| 🧲 **Dock** | The server list magnifies under your cursor |
-| ✨ **Liquid Glass** | A light reflection follows your cursor over buttons |
-| 📋 **Sheets & tooltips** | Small dialogs slide down from the top, tooltips look like macOS |
+**It works like a Mac**
+- 🔴🟡🟢 buttons in the corner and tabs at the top, like Discord on Mac
+- A **Dynamic Island** that shows your call timer, the song you're playing and who's typing
+- **Control Center** (click ◐) for mute, sound, volume and your status
+- **Notification Center** (click the clock) with everything you missed
+- **Launchpad** – press **F4** to see all your servers at once
+- **Quick Look** – hover over a picture and press **Space**
+- Notifications that pop up in the corner like on a Mac, with a **Reply** button
 
-### 💬 iMessage
+**It feels like iMessage**
+- A round message box with a blue ↑ send button
+- Double-click a message to react with ❤️ 👍 👎 😂 ‼️ ❓
+- "Delivered" under your last message
+- Confetti when someone says congrats 🎉, and a little screen shake for messages with **!!!**
+- Soft Mac-style sounds and ringtones (pick your own in **Settings → Sounds**)
 
-| Feature | How to use it |
-|---|---|
-| ❤️ **Tapbacks** | Double-click a message → ❤️ 👍 👎 😂 ‼️ ❓ |
-| ↩️ **Quick Reply** | Press **Reply** on a notification banner |
-| ✅ **Delivered** | Shown under your last message in DMs |
-| ⌨️ **Typing bubble** | The grey bubble with bouncing dots |
-| ✍️ **iMessage box** | Round message field with an "iMessage" hint and a blue ↑ send button |
-| 🎉 **Effects** | Confetti for 🎉 / congrats / happy birthday, **Slam** for `!!!` |
-| 📲 **Banners** | macOS-style notification banners in the app and in the screen corner |
+Too much going on, or your PC is on the slow side? Turn on **Performance mode** in the AppleUI plugin settings. And if you don't like something, every single feature can be switched off in **Settings → AppleCord → Plugins**.
 
-### 🔊 Sounds
+Coming from Vencord? Your settings, themes and plugins stay exactly how they were.
 
-| Sound | Options |
-|---|---|
-| 🔔 **Notifications** | Pop · Glass · Chime · Bubble · Ding · Tri-Tone |
-| 📞 **Incoming call** | Marimba · Ripple · Chimes · Radar · Discord default |
-| 📤 **Outgoing call** | Soft · Pulse · Discord default |
-| 🎧 **Other** | Sent message, join/leave voice, mute/deafen, UI sounds – each can be turned off |
+## "My antivirus says it's a virus!"
 
-Everything is in **Settings → AppleCord → Sounds**. All sounds are made by AppleCord itself (no Apple sound files).
+It's not, promise. A few antivirus programs get nervous because the installer is small, not signed, and changes Discord's files – every Discord mod installer gets this. Most antiviruses find nothing ([see the scan](https://www.virustotal.com/gui/file/0e159efc3d994100a6303ea07b5bb863c9a721498f5c031b47043510c1a11cc5)), and you can read the installer's whole code [right here](installer/AppleCordInstaller.cs).
 
-### ⚡ Modes
+## Need help?
 
-| Mode | What it does |
-|---|---|
-| 🌙 **Focus** | No banners and no sounds – a 🌙 sits in the Dynamic Island |
-| 🐢 **Performance** | Turns off blur, animations and effects for slower PCs |
+Something broken or got an idea? Come say hi in the **[AppleCord Discord](https://discord.gg/V858sh8MnH)**. 💬
 
----
+## Good to know
 
-## 🧩 Plugins turned on by default
+- Discord doesn't officially allow mods like this. People basically never get banned for it, but it's your call.
+- It only works with the normal Discord app, not Discord's new Rust app (Phoenix).
+- AppleCord isn't made by Apple or Discord – it's just a fan project.
 
-| Plugin | From | What it does |
-|---|:---:|---|
-| **AppleUI** | AppleCord | All the macOS / iMessage features above |
-| **AppleTheme** | AppleCord | The Apple look |
-| **AppleEmojis** | AppleCord | Apple emoji everywhere |
-| **AppleBoot** | AppleCord | Boot screen |
-| BetterFolders · PlainFolderIcon | Vencord | Nicer server folders |
-| ExpressionManager | Vencord | Clone and manage emojis and stickers |
-| GameActivityToggle | Vencord | Quick button to hide your game activity |
-| ReadAllNotificationsButton | Vencord | Mark every server as read in one click |
-| TypingTweaks | Vencord | Avatars and role colors in the typing indicator |
-| VoiceMessages · VoiceDownload | Vencord | Send and download voice messages |
-| CrashHandler · ThemeAttributes | Vencord | Stability and theming helpers |
+## Thanks
 
-Every feature can be turned off in **Settings → AppleCord → Plugins**.
+Huge thanks to [Vendicated and everyone behind Vencord](https://github.com/Vendicated/Vencord) – AppleCord wouldn't exist without them. The theme started from [Translucence](https://github.com/CapnKitten/BetterDiscord) by CapnKitten, and the emoji come from [emoji-data](https://github.com/iamcal/emoji-data).
 
-> [!TIP]
-> **All other Vencord plugins are included too** (about 150) – they are just off by default.
-> Coming from Vencord? The plugins you had turned on stay on. Turn on more in **Settings → AppleCord → Plugins**.
-
----
-
-## 🛡️ "My antivirus says it's a virus"
-
-A few antivirus engines flag the installer. These are **false positives**:
-
-| | |
-|---|---|
-| **What they say** | Generic machine-learning guesses like `MachineLearning/Anomalous`, `ML:MSIL/Generic`, `Suspicious.low.ml.score` – not a known virus |
-| **Why** | The installer is small, unsigned, downloads files and changes Discord's files – every Discord mod installer (Vencord, BetterDiscord, Equicord) does this and gets the same warnings |
-| **Scan** | [VirusTotal report](https://www.virustotal.com/gui/file/0e159efc3d994100a6303ea07b5bb863c9a721498f5c031b47043510c1a11cc5) – most antivirus engines find nothing |
-| **Source** | The full installer code is in [`installer/AppleCordInstaller.cs`](installer/AppleCordInstaller.cs) and is built by GitHub Actions from this repository |
-
----
-
-## 💬 Help and bug reports
-
-Found a bug or have an idea? Join the **[AppleCord Discord](https://discord.gg/V858sh8MnH)** and post it there.
-
----
-
-## 📌 Good to know
-
-> [!WARNING]
-> Client mods are against Discord's Terms of Service. Bans for using them are very rare, but use AppleCord at your own risk.
-
-- AppleCord does **not** work with Discord's new Rust client (Phoenix) – it only works with the normal Discord app.
-- AppleCord is not affiliated with or endorsed by Apple Inc. or Discord Inc.
-- Emoji images come from the [emoji-datasource-apple](https://github.com/iamcal/emoji-data) package.
-- The theme is made by Josh (OnlyAndOneJosh). It started from [Translucence](https://github.com/CapnKitten/BetterDiscord) by CapnKitten and still loads its base styles.
-
-## 📄 License
-
-AppleCord is a fork of [Vencord](https://github.com/Vendicated/Vencord) and is licensed under the [GNU General Public License v3.0](LICENSE), like Vencord itself. Huge thanks to Vendicated and all Vencord contributors.
+AppleCord is licensed under [GPL-3.0](LICENSE), same as Vencord.
