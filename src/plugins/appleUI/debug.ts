@@ -52,9 +52,9 @@ export async function saveDebug() {
     try {
         const Native = (VencordNative as any).pluginHelpers.AppleUI as PluginNative<typeof import("./native")>;
         const file = await Native.saveDebugSnapshot(text);
-        showToast("AppleCord debug info saved: " + file);
+        showToast({ text: "AppleCord debug info saved: " + file });
     } catch {
-        try { await navigator.clipboard.writeText(text); showToast("AppleCord debug info copied to clipboard"); } catch { }
+        try { await navigator.clipboard.writeText(text); showToast({ text: "AppleCord debug info copied to clipboard" }); } catch { }
     }
 }
 

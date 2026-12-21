@@ -350,7 +350,7 @@ let lastMouse: MouseEvent | null = null;
 let dockActive = false;
 
 function resetDock() {
-    document.querySelectorAll<HTMLElement>('[data-list-item-id^="guildsnav___"]').forEach(el => el.style.transform = "");
+    document.querySelectorAll<HTMLElement>('[data-list-item-id^="guildsnav___"]').forEach(el => { el.style.transform = ""; delete el.dataset.appleScale; });
 }
 
 function updateDock() {
@@ -371,20 +371,33 @@ function updateDock() {
     }
     dockActive = true;
 
+    if (performance.now() < dockPausedUntil) return;
+
     const RANGE = 110;   // how many pixels above/below the cursor are affected
     const MAX = 0.32;    // maximum growth (0.32 = +32%)
-    items.forEach(el => {
-        const r = el.getBoundingClientRect();
-        // only the icons near the cursor; the rest are reset once and then left alone
-        if (Math.abs(e.clientY - (r.top + r.height / 2)) > RANGE + 40) {
-            if (el.style.transform) el.style.transform = "";
-            return;
-        }
-        const d = Math.abs(e.clientY - (r.top + r.height / 2));
-        const k = Math.max(0, 1 - d / RANGE);
-        const s = 1 + MAX * k * k * (3 - 2 * k); // smoothstep for a soft falloff
-        el.style.transform = s > 1.001 ? `scale(${s.toFixed(3)})` : "";
+    // read every position first, then write: mixing reads and writes made the browser
+    // recalculate the whole layout for every icon (that was the lag)
+    const list = Array.from(items);
+    // scaling happens around the center, so the measured center stays where it is
+    const centers = list.map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+    list.forEach((el, i) => {
+        const d = Math.abs(e.clientY - centers[i]);
+        const k = d > RANGE ? 0 : 1 - d / RANGE;
+        const sc = 1 + MAX * k * k * (3 - 2 * k); // smoothstep for a soft falloff
+        const v = sc > 1.001 ? sc.toFixed(3) : "1";
+        if (el.dataset.appleScale === v) return;
+        el.dataset.appleScale = v;
+        el.style.transform = v === "1" ? "" : `scale(${v})`;
     });
+}
+
+let dockPausedUntil = 0;
+// while a folder opens or closes, Discord animates the list; the Dock steps aside for a moment
+function pauseDockForFolder(e: MouseEvent) {
+    const t = e.target as Element | null;
+    if (!t?.closest?.('[data-list-item-id^="guildsnav___"]')) return;
+    dockPausedUntil = performance.now() + 450;
+    resetDock();
 }
 
 function onDockMove(e: MouseEvent) {
@@ -394,10 +407,12 @@ function onDockMove(e: MouseEvent) {
 
 function startDock() {
     document.addEventListener("mousemove", onDockMove, { passive: true });
+    document.addEventListener("mousedown", pauseDockForFolder, true);
     const leave = () => { resetDock(); dockActive = false; };
     document.addEventListener("mouseleave", leave);
     cleanups.push(() => {
         document.removeEventListener("mousemove", onDockMove);
+        document.removeEventListener("mousedown", pauseDockForFolder, true);
         document.removeEventListener("mouseleave", leave);
         if (dockFrame) cancelAnimationFrame(dockFrame);
         resetDock();
@@ -1050,7 +1065,7 @@ export default definePlugin({
 
         // On the Shop, turn off blur (it has dozens of animated cards, blur behind each one makes it stutter)
         cleanups.push(addStyle(`body.apple-shop * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`));
-        const shopTimer = setInterval(() => document.body.classList.toggle("apple-shop", isShopPage()), 500);
+        const shopTimer = setInterval(() => document.body.classList.toggle("apple-shop", isShopPage()), 1000);
         cleanups.push(() => { clearInterval(shopTimer); document.body.classList.remove("apple-shop"); });
 
         // Performance mode: no blur and no animations anywhere
