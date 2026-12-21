@@ -56,8 +56,6 @@ const CSS = `
     transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -6px), 26px) scale(1.12) !important;
     transition: transform .5s cubic-bezier(.2,.9,.3,1), filter .3s !important;
     filter: drop-shadow(0 6px 10px hsl(0 0% 0% / .45)) saturate(1.25) brightness(1.08);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
     pointer-events: none;
 }
 .apple-card.tilting .apple-nameplate { transition: transform .08s linear, filter .3s !important; }
