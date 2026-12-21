@@ -28,6 +28,7 @@ import { pushNotification, startNotificationCenter } from "./notificationCenter"
 import { startDesktopNotifications } from "./desktopNotifications";
 import { startDiscordSounds } from "./discordSounds";
 import { startQuickLook } from "./quickLook";
+import { startUserCard } from "./userCard";
 import SoundsTab, { SpeakerIcon } from "./SoundsTab";
 import { settings } from "./settings";
 import { playBannerSound, playSound } from "./sounds";
@@ -1079,6 +1080,7 @@ export default definePlugin({
         if (s.contactCards) cleanups.push(startContactCards());
         if (s.imessageInput) cleanups.push(startIMessageInput());
         if (s.homeLogo) cleanups.push(startHomeLogo());
+        if (s.userCard && !perf) cleanups.push(startUserCard());
     },
 
     stop() {

@@ -196,6 +196,12 @@ export const settings = definePluginSettings({
         default: true,
         restartNeeded: true
     },
+    userCard: {
+        type: OptionType.BOOLEAN,
+        description: "Your account panel (bottom left) becomes a 3D glass card that tilts towards your mouse",
+        default: true,
+        restartNeeded: true
+    },
     /* ---- Sounds tab (hidden here, shown in Settings → Sounds) ---- */
     soundVolume: {
         type: OptionType.SLIDER,

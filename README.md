@@ -36,6 +36,7 @@ AppleCord updates itself, so you only do this once. If you ever want it gone, op
 - Apple emoji instead of Discord's
 - Server icons shaped like iPhone apps, with the little red number for pings
 - Profiles that look like a contact card on your iPhone
+- Your account panel is a 3D glass card that tilts when you move your mouse over it
 
 **It works like a Mac**
 - 🔴🟡🟢 buttons in the corner and tabs at the top, like Discord on Mac
