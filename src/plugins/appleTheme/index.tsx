@@ -123,12 +123,17 @@ function Swatch({ color, title, selected, onClick, size = 22 }: { color: string;
 }
 
 /** a small round button that opens the system color picker, for any color you like */
-function CustomColor({ value, title, onPick, size = 22 }: { value: string | null; title: string; onPick(hex: string): void; size?: number; }) {
+function CustomColor({ value, title, onPick, size = 22, showCurrent = false }: { value: string | null; title: string; onPick(hex: string): void; size?: number; showCurrent?: boolean; }) {
     return (
         <label title={title} style={{
             width: size, height: size, borderRadius: "28%", cursor: "pointer", flexShrink: 0, position: "relative", overflow: "hidden",
-            background: "conic-gradient(#FF3B30, #FFCC00, #34C759, #5AC8FA, #007AFF, #AF52DE, #FF2D55, #FF3B30)"
-        }}>
+            background: showCurrent ? (value ?? "#5865F2") : "conic-gradient(#FF3B30, #FFCC00, #34C759, #5AC8FA, #007AFF, #AF52DE, #FF2D55, #FF3B30)",
+            boxShadow: showCurrent ? "inset 0 0 0 1px rgba(255,255,255,.25), 0 1px 3px rgba(0,0,0,.4)" : undefined,
+            transition: "transform .12s"
+        }}
+            onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.12)")}
+            onMouseLeave={e => (e.currentTarget.style.transform = "")}
+        >
             <input
                 type="color"
                 defaultValue={value ?? "#007AFF"}
@@ -157,7 +162,7 @@ function FolderColors() {
     return (
         <>
             <Paragraph className={Margins.bottom8} style={{ color: "var(--text-muted)" }}>
-                Color all {folders.length} folders at once, or pick a color for each one.
+                Color all {folders.length} folders at once, pick a color for each one, or click a folder's own square to choose any color you like.
             </Paragraph>
 
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
@@ -170,7 +175,7 @@ function FolderColors() {
 
             {folders.map(f => (
                 <div key={f.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 0", borderTop: "1px solid var(--background-modifier-accent)" }}>
-                    <div style={{ width: 14, height: 14, borderRadius: 4, background: f.color ?? "#5865F2", flexShrink: 0 }} />
+                    <CustomColor value={f.color} showCurrent size={20} title="Click to pick any color for this folder" onPick={hex => applyAll((_i, id) => id === f.id ? hex : null)} />
                     <div style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--text-normal)" }}>
                         {folderLabel(f)}
                     </div>
@@ -182,7 +187,6 @@ function FolderColors() {
                                 onClick={() => applyAll((_i, id) => id === f.id ? hex : null)}
                             />
                         ))}
-                        <CustomColor value={f.color} title="Pick your own color" size={18} onPick={hex => applyAll((_i, id) => id === f.id ? hex : null)} />
                     </div>
                 </div>
             ))}
