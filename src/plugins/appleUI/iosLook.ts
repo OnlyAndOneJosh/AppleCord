@@ -103,7 +103,7 @@ function markSheets(root: ParentNode) {
         const r = d.getBoundingClientRect();
         if (r.width === 0) return; // not laid out yet, try again on the next change
         d.dataset.appleChecked = "1";
-        if (d.querySelector("video, canvas, [class*='imageWrapper'], [class*='carousel'], [class*='mediaViewer'], [class*='collectible'], [class*='shop'], [class*='premium'], [class*='purchase'], [class*='checkout'], [class*='lottie']")) return;
+        if (d.querySelector("video, canvas, [class*='imageWrapper'], [class*='carousel'], [class*='mediaViewer'], [class*='collectible'], [class*='shop'], [class*='premium'], [class*='purchase'], [class*='checkout'], [class*='lottie'], [class*='quickswitcher']")) return;
         if (d.closest('[class*="popout"], [id^="popout_"]')) return;
         if (r.width > 620 || r.height > window.innerHeight * 0.8) return;
         d.classList.add("apple-sheet");

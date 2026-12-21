@@ -400,6 +400,21 @@ function pauseDockForFolder(e: MouseEvent) {
     resetDock();
 }
 
+/** Discord wraps the search box in its own window; make every layer between the box and that window invisible */
+function clearSpotlightFrame(node: HTMLElement) {
+    const qs = node.matches('[class*="quickswitcher_"]') ? node : node.querySelector<HTMLElement>('[class*="quickswitcher_"]');
+    if (!qs) return;
+    let el = qs.parentElement;
+    for (let i = 0; el && i < 6 && el !== document.body; i++, el = el.parentElement) {
+        if (el.matches('[class*="layerContainer"], [class*="layers_"], #app-mount')) break;
+        el.style.setProperty("background", "transparent", "important");
+        el.style.setProperty("border", "none", "important");
+        el.style.setProperty("box-shadow", "none", "important");
+        el.style.setProperty("backdrop-filter", "none", "important");
+        if (el.getAttribute("role") === "dialog") break;
+    }
+}
+
 function onDockMove(e: MouseEvent) {
     lastMouse = e;
     if (!dockFrame) dockFrame = requestAnimationFrame(updateDock);
@@ -1085,6 +1100,7 @@ export default definePlugin({
         });
         cleanups.push(startDiscordSounds());
         cleanups.push(startDebugShortcut());
+        cleanups.push(onAdded(nodes => nodes.forEach(clearSpotlightFrame)));
         startDesktopNotifications(); // normally already done by AppleBoot at startup
 
         // macOS / iMessage extras
