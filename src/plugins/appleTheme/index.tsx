@@ -18,7 +18,7 @@ import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import SettingsPlugin from "@plugins/_core/settings";
 import definePlugin, { OptionType } from "@utils/types";
-import { Slider } from "@webpack/common";
+import { GuildStore, Slider, SortedGuildStore, useState, UserSettingsActionCreators } from "@webpack/common";
 
 import style from "./style.css?managed";
 
@@ -58,6 +58,111 @@ function applyVars() {
     --sidebar-color: hsl(240, 3%, ${mix(0, 9, t)}%, ${mix(0.22, 1, t)}) !important;
     --main-content-color: hsl(240, 3%, ${mix(0, 11, t)}%, ${mix(0.12, 1, t)}) !important;
 }`;
+}
+
+/* ----------------------------- folder colors ----------------------------- */
+
+const APPLE_COLORS: [string, string][] = [
+    ["Red", "#FF3B30"], ["Orange", "#FF9500"], ["Yellow", "#FFCC00"], ["Green", "#34C759"],
+    ["Teal", "#5AC8FA"], ["Blue", "#007AFF"], ["Purple", "#AF52DE"], ["Pink", "#FF2D55"], ["Grey", "#8E8E93"]
+];
+const RAINBOW = APPLE_COLORS.slice(0, 8).map(c => c[1]);
+
+function hexToInt(hex: string) { return parseInt(hex.slice(1), 16); }
+function intToHex(n?: number | null) { return n == null ? null : "#" + Number(n).toString(16).padStart(6, "0").toUpperCase(); }
+
+/** your folders, in the order they are in the server list */
+function getFolders(): { id: string; name: string; color: string | null; guilds: string[]; }[] {
+    try {
+        return (SortedGuildStore.getGuildFolders() as any[])
+            .filter(f => f.folderId != null)
+            .map(f => ({ id: String(f.folderId), name: f.folderName || "", color: intToHex(f.folderColor), guilds: f.guildIds ?? [] }));
+    } catch { return []; }
+}
+
+function folderLabel(f: { name: string; guilds: string[]; }) {
+    if (f.name) return f.name;
+    const names = f.guilds.slice(0, 2).map(id => (GuildStore.getGuild(id) as any)?.name).filter(Boolean);
+    return names.join(", ") + (f.guilds.length > 2 ? "…" : "") || "Folder";
+}
+
+/**
+ * Changes folder colors in your Discord settings (the same thing as right-click → Folder Settings → Color,
+ * just for many folders at once). `pick` gets the folder's position and id and returns a hex color.
+ */
+function setFolderColors(pick: (index: number, id: string) => string | null) {
+    UserSettingsActionCreators.PreloadedUserSettingsActionCreators.updateAsync("guildFolders", (s: any) => {
+        const folders: any[] = s?.folders ?? [];
+        // keep the same number type Discord already uses for colors
+        const sample = folders.find(f => f.color?.value != null)?.color?.value;
+        const wrap = (n: number) => typeof sample === "string" ? String(n) : typeof sample === "number" ? n : BigInt(n);
+        let i = 0;
+        for (const f of folders) {
+            if (f.id?.value == null) continue; // a single server, not a folder
+            const hex = pick(i++, String(f.id.value));
+            if (hex) f.color = { value: wrap(hexToInt(hex)) };
+        }
+    }, 0);
+}
+
+function Swatch({ color, title, selected, onClick, size = 22 }: { color: string; title: string; selected?: boolean; onClick(): void; size?: number; }) {
+    return (
+        <div
+            title={title}
+            onClick={onClick}
+            style={{
+                width: size, height: size, borderRadius: "28%", background: color, cursor: "pointer", flexShrink: 0,
+                boxShadow: selected ? "0 0 0 2px var(--background-primary, #000), 0 0 0 4px #fff" : "inset 0 1px 0 rgba(255,255,255,.3)",
+                transition: "transform .12s"
+            }}
+            onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.12)")}
+            onMouseLeave={e => (e.currentTarget.style.transform = "")}
+        />
+    );
+}
+
+function FolderColors() {
+    const [folders, setFolders] = useState(getFolders);
+    const refresh = () => setTimeout(() => setFolders(getFolders()), 600);
+
+    if (!folders.length) {
+        return <Paragraph style={{ color: "var(--text-muted)" }}>You don't have any server folders yet.</Paragraph>;
+    }
+
+    const applyAll = (pick: (i: number, id: string) => string | null) => { setFolderColors(pick); refresh(); };
+
+    return (
+        <>
+            <Paragraph className={Margins.bottom8} style={{ color: "var(--text-muted)" }}>
+                Color all {folders.length} folders at once, or pick a color for each one.
+            </Paragraph>
+
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+                <Button size="small" onClick={() => applyAll(i => RAINBOW[i % RAINBOW.length])}>🌈 Rainbow</Button>
+                {APPLE_COLORS.map(([name, hex]) => (
+                    <Swatch key={hex} color={hex} title={`All folders ${name}`} onClick={() => applyAll(() => hex)} size={28} />
+                ))}
+            </div>
+
+            {folders.map(f => (
+                <div key={f.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 0", borderTop: "1px solid var(--background-modifier-accent)" }}>
+                    <div style={{ width: 14, height: 14, borderRadius: 4, background: f.color ?? "#5865F2", flexShrink: 0 }} />
+                    <div style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--text-normal)" }}>
+                        {folderLabel(f)}
+                    </div>
+                    <div style={{ display: "flex", gap: 5 }}>
+                        {APPLE_COLORS.map(([name, hex]) => (
+                            <Swatch
+                                key={hex} color={hex} title={name} size={18}
+                                selected={f.color === hex}
+                                onClick={() => applyAll((_i, id) => id === f.id ? hex : null)}
+                            />
+                        ))}
+                    </div>
+                </div>
+            ))}
+        </>
+    );
 }
 
 /* ------------------------------ the tab ------------------------------ */
@@ -103,6 +208,11 @@ function AppearanceTab() {
                 value={!!general.transparent}
                 onChange={v => general.transparent = v}
             />
+
+            <Divider className={Margins.top16 + " " + Margins.bottom16} />
+
+            <Heading className={Margins.bottom8}>📁 Folder colors</Heading>
+            <FolderColors />
 
             <Divider className={Margins.top16 + " " + Margins.bottom16} />
 

@@ -53,6 +53,8 @@ AppleCord updates itself, so you only do this once. If you ever want it gone, op
 - Confetti when someone says congrats 🎉, and a little screen shake for messages with **!!!**
 - Soft Mac-style sounds and ringtones (pick your own in **Settings → Sounds**)
 
+Want your server folders to match? **Settings → Appearance → Folder colors** colors all of them at once (there's even a 🌈 rainbow button), no right-clicking each one.
+
 Not a fan of the glass look? In **Settings → Appearance** you can make it as solid as you want, or turn the AppleCord theme off and use any theme you like. The Mac features keep working either way.
 
 Too much going on, or your PC is on the slow side? Turn on **Performance mode** in the AppleUI plugin settings. And if you don't like something, every single feature can be switched off in **Settings → AppleCord → Plugins**.
