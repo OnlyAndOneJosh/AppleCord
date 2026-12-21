@@ -36,6 +36,13 @@ const settings = definePluginSettings({
         default: "#0A84FF",
         onChange: () => applyVars()
     },
+    sidebarColors: {
+        type: OptionType.STRING,
+        description: "Colors of single buttons in the server list (set in Settings → Appearance)",
+        default: "{}",
+        hidden: true,
+        onChange: () => applyVars()
+    },
     solidity: {
         type: OptionType.SLIDER,
         description: "Background: 0 = see-through glass, 100 = solid dark",
@@ -98,11 +105,30 @@ function accentCss() {
 }`;
 }
 
+function getSidebarColors(): Record<string, string> {
+    try { return JSON.parse(settings.store.sidebarColors || "{}"); } catch { return {}; }
+}
+
+function setSidebarColor(id: string, hex: string | null) {
+    const map = getSidebarColors();
+    if (hex) map[id] = hex; else delete map[id];
+    settings.store.sidebarColors = JSON.stringify(map);
+}
+
+function sidebarCss() {
+    return Object.entries(getSidebarColors())
+        .filter(([id, hex]) => /^[\w-]+$/.test(id) && /^#[0-9a-f]{6}$/i.test(hex))
+        .map(([id, hex]) => `
+[data-list-item-id="${id}"] [class*="childWrapper"],
+[data-list-item-id="${id}"] [class*="circleIconButton"],
+[data-list-item-id="${id}"] [class*="acronym"] { background-color: ${hex} !important; }`).join("");
+}
+
 function applyVars() {
     const t = Math.max(0, Math.min(100, settings.store.solidity ?? 0)) / 100;
     varsEl ??= document.head.appendChild(document.createElement("style"));
     varsEl.id = "apple-theme-vars";
-    varsEl.textContent = accentCss() + (t === 0 ? "" : `
+    varsEl.textContent = accentCss() + sidebarCss() + (t === 0 ? "" : `
 :root:root, :root:root .theme-dark {
     --app-bg: hsl(240, 3%, ${mix(0, 7, t)}%, ${mix(0.18, 1, t)}) !important;
     --sidebar-color: hsl(240, 3%, ${mix(0, 9, t)}%, ${mix(0.22, 1, t)}) !important;
@@ -271,6 +297,52 @@ const folderMenuPatch: NavContextMenuPatchCallback = (children, props: any) => {
     );
 };
 
+/* --------------------- single buttons in the server list --------------------- */
+
+/** round buttons without a picture: Add a Server, Discover, servers with only letters, other Discord buttons */
+function sidebarButtons(): { id: string; label: string; }[] {
+    const out: { id: string; label: string; }[] = [];
+    document.querySelectorAll<HTMLElement>('[data-list-item-id^="guildsnav___"]').forEach(el => {
+        const id = el.dataset.listItemId!;
+        if (id === "guildsnav___home" || out.some(o => o.id === id)) return;
+        if (el.querySelector("img")) return;                                  // servers with a picture
+        if (el.querySelector('[class*="folder" i]')) return;                   // folders have their own colors
+        const label = el.getAttribute("aria-label") || el.textContent?.trim() || id.replace("guildsnav___", "");
+        out.push({ id, label: label.replace(/\s+/g, " ").slice(0, 40) });
+    });
+    return out;
+}
+
+function SidebarColors() {
+    const [map, setMap] = useState(getSidebarColors);
+    const items = sidebarButtons();
+    if (!items.length) return <Paragraph style={{ color: "var(--text-muted)" }}>No round buttons found in your server list.</Paragraph>;
+
+    const set = (id: string, hex: string | null) => { setSidebarColor(id, hex); setMap(getSidebarColors()); };
+
+    return (
+        <>
+            {items.map(it => (
+                <div key={it.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 0", borderTop: "1px solid var(--background-modifier-accent)" }}>
+                    <CustomColor value={map[it.id] ?? null} showCurrent size={20} title="Click to pick any color" onPick={hex => set(it.id, hex)} />
+                    <div style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--text-normal)" }}>
+                        {it.label}
+                    </div>
+                    <div style={{ display: "flex", gap: 5 }}>
+                        {APPLE_COLORS.map(([name, hex]) => (
+                            <Swatch key={hex} color={hex} title={name} size={18} selected={map[it.id] === hex} onClick={() => set(it.id, hex)} />
+                        ))}
+                        <div title="Back to the accent color" onClick={() => set(it.id, null)}
+                            style={{ width: 18, height: 18, borderRadius: "28%", border: "1px dashed var(--text-muted)", cursor: "pointer", fontSize: 11, lineHeight: "16px", textAlign: "center", color: "var(--text-muted)" }}>
+                            ✕
+                        </div>
+                    </div>
+                </div>
+            ))}
+        </>
+    );
+}
+
 /* ------------------------------ the tab ------------------------------ */
 
 function AppearanceTab() {
@@ -332,6 +404,14 @@ function AppearanceTab() {
 
             <Divider className={Margins.top16 + " " + Margins.bottom16} />
 
+            <Heading className={Margins.bottom8}>🔘 Server list buttons</Heading>
+            <Paragraph className={Margins.bottom8} style={{ color: "var(--text-muted)" }}>
+                Give each round button its own color. ✕ puts it back to the accent color.
+            </Paragraph>
+            <SidebarColors />
+
+            <Divider className={Margins.top16 + " " + Margins.bottom16} />
+
             <Heading className={Margins.bottom8}>📁 Folder colors</Heading>
             <FolderColors />
 
@@ -346,7 +426,7 @@ function AppearanceTab() {
                 className={Margins.top8}
                 size="small"
                 variant="secondary"
-                onClick={() => { s.solidity = 0; s.useAppleTheme = true; s.accentColor = "#0A84FF"; }}
+                onClick={() => { s.solidity = 0; s.useAppleTheme = true; s.accentColor = "#0A84FF"; settings.store.sidebarColors = "{}"; }}
             >
                 Reset to AppleCord default
             </Button>
