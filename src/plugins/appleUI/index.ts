@@ -18,6 +18,7 @@
 import SettingsPlugin from "@plugins/_core/settings";
 import definePlugin from "@utils/types";
 import { refreshControlCenter, startControlCenter, toggleFocus, onFocusChange } from "./controlCenter";
+import { startIMessageInput } from "./imessageInput";
 import { startContactCards, startIosIcons, startMacTooltips, startSheets } from "./iosLook";
 import { startLaunchpad } from "./launchpad";
 import { startMenuBar } from "./menuBar";
@@ -1069,6 +1070,7 @@ export default definePlugin({
         if (s.macTooltips) cleanups.push(startMacTooltips());
         if (s.sheets) cleanups.push(startSheets());
         if (s.contactCards) cleanups.push(startContactCards());
+        if (s.imessageInput) cleanups.push(startIMessageInput());
     },
 
     stop() {

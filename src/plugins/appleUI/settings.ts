@@ -184,6 +184,12 @@ export const settings = definePluginSettings({
         description: "When Discord is in the background, show macOS-style banners in the screen corner instead of Windows notifications",
         default: true
     },
+    imessageInput: {
+        type: OptionType.BOOLEAN,
+        description: "Message box looks like iMessage (round field, \"iMessage\" hint, blue send button)",
+        default: true,
+        restartNeeded: true
+    },
     /* ---- Sounds tab (hidden here, shown in Settings → Sounds) ---- */
     soundVolume: {
         type: OptionType.SLIDER,

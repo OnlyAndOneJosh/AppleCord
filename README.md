@@ -72,6 +72,7 @@ An Apple / macOS style Discord client mod, based on [Vencord](https://github.com
 | ↩️ **Quick Reply** | Press **Reply** on a notification banner |
 | ✅ **Delivered** | Shown under your last message in DMs |
 | ⌨️ **Typing bubble** | The grey bubble with bouncing dots |
+| ✍️ **iMessage box** | Round message field with an "iMessage" hint and a blue ↑ send button |
 | 🎉 **Effects** | Confetti for 🎉 / congrats / happy birthday, **Slam** for `!!!` |
 | 📲 **Banners** | macOS-style notification banners in the app and in the screen corner |
 
