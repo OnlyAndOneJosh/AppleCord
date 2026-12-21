@@ -13,6 +13,9 @@ import { addStyle, afterTrafficLights, avatarUrl, el, hideUnderTrafficLights, ti
 interface Tab { path: string; }
 
 const STORE_KEY = "AppleCord_tabs";
+/** every account keeps its own tabs (another account can't open the first one's DMs) */
+const storeKey = () => `${STORE_KEY}_${UserStore.getCurrentUser()?.id ?? "x"}`;
+let loadedFor = "";
 let tabs: Tab[] = [];
 let active = 0;
 let root: HTMLDivElement | null = null;
@@ -115,7 +118,8 @@ function describe(path: string): { name: string; icon: string; square?: boolean;
 }
 
 function save() {
-    DataStore.set(STORE_KEY, { tabs, active }).catch(() => { });
+    if (loadedFor !== storeKey()) return; // account just changed; never write one account's tabs into another's
+    DataStore.set(storeKey(), { tabs, active }).catch(() => { });
 }
 
 function go(i: number) {
@@ -194,6 +198,7 @@ function render() {
 /** called when you navigate somewhere: the active tab follows */
 export function onTabNavigate() {
     if (!root || switching) return;
+    if (loadedFor !== storeKey()) { loadTabs(); return; }
     const p = currentPath();
     // the tab you are on follows you (it never jumps to another tab with the same chat)
     if (tabs[active]) tabs[active].path = p;
@@ -214,9 +219,28 @@ function openQuickSwitcher() {
     }, 150);
 }
 
+/** loads this account's tabs; called at start and when you switch accounts */
+export function loadTabs() {
+    const key = storeKey();
+    if (key === loadedFor) return;
+    loadedFor = key;
+    tabsEl?.replaceChildren();
+    DataStore.get(key).then((saved: any) => {
+        if (saved?.tabs?.length) {
+            tabs = saved.tabs;
+            active = Math.min(saved.active ?? 0, tabs.length - 1);
+        } else {
+            tabs = [{ path: currentPath() }];
+            active = 0;
+        }
+        onTabNavigate();
+        place();
+    }).catch(() => { tabs = [{ path: currentPath() }]; onTabNavigate(); });
+}
+
 function place() {
     if (!root) return;
-    hideUnderTrafficLights();
+    hideUnderTrafficLights(root);
     root.style.top = `${Math.max(1, titleBarCenter() - 15)}px`;
     root.style.left = `${afterTrafficLights()}px`;
 }
@@ -253,16 +277,7 @@ export function startTabBar() {
     );
     document.body.appendChild(root);
 
-    DataStore.get(STORE_KEY).then((saved: any) => {
-        if (saved?.tabs?.length) {
-            tabs = saved.tabs;
-            active = Math.min(saved.active ?? 0, tabs.length - 1);
-        } else {
-            tabs = [{ path: currentPath() }];
-            active = 0;
-        }
-        onTabNavigate();
-    }).catch(() => { tabs = [{ path: currentPath() }]; onTabNavigate(); });
+    loadTabs();
 
     place();
     placeTimer = every(place, 2000);

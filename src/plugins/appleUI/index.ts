@@ -22,7 +22,7 @@ import { startIMessageInput } from "./imessageInput";
 import { startContactCards, startHomeLogo, startIosIcons, startMacTooltips, startSheets } from "./iosLook";
 import { startLaunchpad } from "./launchpad";
 import { startMenuBar } from "./menuBar";
-import { onTabNavigate, startTabBar } from "./tabBar";
+import { loadTabs, onTabNavigate, startTabBar } from "./tabBar";
 import { confetti, isConfetti, isSlam, slam, startEffects, startTapbacks } from "./messageExtras";
 import { pushNotification, startNotificationCenter } from "./notificationCenter";
 import { startDesktopNotifications } from "./desktopNotifications";
@@ -1031,6 +1031,8 @@ export default definePlugin({
     settings,
 
     flux: {
+        // switching accounts: load that account's own tabs
+        CONNECTION_OPEN() { if (settings.store.menuBarStyle !== "menus") setTimeout(loadTabs, 300); },
         MESSAGE_CREATE(e: any) {
             if ((settings.store.messageAnim || settings.store.effects) && e?.channelId === SelectedChannelStore.getChannelId()) rememberFresh(e.message);
             if (e?.optimistic && e.message?.author?.id === UserStore.getCurrentUser()?.id) playSound("sent");

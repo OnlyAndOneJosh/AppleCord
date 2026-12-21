@@ -41,8 +41,14 @@ export function avatarUrl(user: any) {
 /** vertical center of Discord's title bar (taken from its window buttons) */
 export function titleBarCenter() {
     const win = document.querySelector<HTMLElement>('[class*="winButton"]');
-    const r = win?.getBoundingClientRect();
-    return r && r.height ? r.top + r.height / 2 : 16;
+    let r = win?.getBoundingClientRect();
+    if (!r?.height) {
+        // some accounts/layouts have no window buttons in the page: use Discord's title bar itself
+        const bar = Array.from(document.querySelectorAll<HTMLElement>('[class*="bar_"]'))
+            .find(b => { const br = b.getBoundingClientRect(); return br.top < 4 && br.height > 16 && br.height < 60 && br.width > 300; });
+        r = bar?.getBoundingClientRect();
+    }
+    return r && r.height ? r.top + r.height / 2 : 18;
 }
 
 /** x position right after the traffic lights (or the window edge if they are off) */
@@ -57,22 +63,33 @@ export function afterTrafficLights(fallback = 10) {
  * Hides whatever Discord puts under the traffic lights (its own back / forward arrows).
  * Looks at what is drawn under that spot instead of guessing Discord's class names.
  */
-export function hideUnderTrafficLights() {
+export function hideUnderTrafficLights(extra?: HTMLElement | null) {
     const t = document.getElementById("apple-traffic");
     if (!t) return;
     const r = t.getBoundingClientRect();
     if (!r.width) return;
     const y = r.top + r.height / 2;
-    for (let x = r.left; x <= r.right + 12; x += 6) {
+    // everything Discord puts in the title bar under our traffic lights AND under our tab bar
+    // (some accounts get Discord's own back/forward, search and title there)
+    const right = Math.max(r.right + 12, extra?.getBoundingClientRect().right ?? 0);
+    const seen = new Set<Element>();
+    for (let x = r.left; x <= right; x += 6) {
         for (const e of document.elementsFromPoint(x, y)) {
-            if (!(e instanceof HTMLElement || e instanceof SVGElement)) continue;
+            if (seen.has(e) || !(e instanceof HTMLElement || e instanceof SVGElement)) continue;
+            seen.add(e);
             if (e.closest("#apple-traffic, #apple-tabbar, #apple-menubar, #apple-menuright, #apple-island")) continue;
-            const clickable = e.closest<HTMLElement>('button, [role="button"], a');
-            if (!clickable) continue;
-            const cr = clickable.getBoundingClientRect();
-            if (cr.top > 60 || cr.width > 80) continue; // only small buttons in the title bar
-            clickable.style.setProperty("visibility", "hidden", "important");
-            clickable.style.setProperty("pointer-events", "none", "important");
+            // climb to the biggest piece that is still a small thing inside the title bar
+            let target: HTMLElement | null = e.closest<HTMLElement>('button, [role="button"], a') ?? (e instanceof HTMLElement ? e : e.parentElement);
+            while (target?.parentElement) {
+                const pr = target.parentElement.getBoundingClientRect();
+                if (pr.top > 6 && pr.top < 60 && pr.height <= 44 && pr.width < 400) target = target.parentElement;
+                else break;
+            }
+            if (!target) continue;
+            const cr = target.getBoundingClientRect();
+            if (cr.top > 60 || cr.height > 44 || cr.width > 400 || cr.width < 4) continue; // only small things in the title bar
+            target.style.setProperty("visibility", "hidden", "important");
+            target.style.setProperty("pointer-events", "none", "important");
         }
     }
 }
