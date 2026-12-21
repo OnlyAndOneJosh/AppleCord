@@ -23,7 +23,6 @@ const CSS = `
     background: hsl(0 0% 100% / .06) !important;
     border: 1px solid hsl(0 0% 100% / .18) !important;
     box-shadow: none !important;
-    overflow: hidden !important;
     transition: border-color .2s, background .2s;
 }
 [class*="channelTextArea"]:focus-within [class*="scrollableContainer"] {
