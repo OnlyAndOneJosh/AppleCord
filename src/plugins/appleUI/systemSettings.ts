@@ -35,6 +35,11 @@ const COLORS: [RegExp, string][] = [
 ];
 
 const CSS = `
+.apple-settings-win {
+    background: hsl(240 3% 8% / .78) !important;
+    backdrop-filter: blur(28px) saturate(1.4) !important;
+}
+
 .apple-st {
     border-radius: 8px !important;
     transition: background .15s;
@@ -87,6 +92,9 @@ function rowOf(svg: SVGElement, sidebar: HTMLElement): HTMLElement | null {
 function scan() {
     const sidebar = findSidebar();
     if (!sidebar) return;
+    // the settings window itself: frosted, so the chat behind it doesn't show through the text
+    const win = sidebar.closest<HTMLElement>('[role="dialog"]') ?? sidebar.closest<HTMLElement>('[class*="layer_"]');
+    win?.classList.add("apple-settings-win");
     sidebar.querySelectorAll<SVGElement>("svg").forEach(svg => {
         const row = rowOf(svg, sidebar);
         if (!row || row.classList.contains("apple-st") || row.querySelector("input")) return;

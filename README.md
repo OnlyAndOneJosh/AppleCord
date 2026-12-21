@@ -21,6 +21,9 @@ AppleCord is built on top of [Vencord](https://github.com/Vendicated/Vencord), s
   <img src="assets/screenshot-favourites.png" width="49%" alt="AppleCord: traffic lights, tabs, Dynamic Island with music, squircle server icons">
   <img src="assets/screenshot-emoji.png" width="49%" alt="AppleCord: Apple emoji picker and the iMessage message box">
 </p>
+<p align="center">
+  <img src="assets/screenshot-appearance.png" width="70%" alt="AppleCord Appearance settings: see-through slider, accent color, server list button and folder colors">
+</p>
 
 ## How to install
 
