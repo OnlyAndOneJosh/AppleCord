@@ -33,10 +33,9 @@ const ICONS_CSS = `
     box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .08);
 }
 /* folders look like iOS app folders */
+/* folders keep the color you picked, just with the iOS shape */
 [class*="folderIconWrapper"], [class*="expandedFolderBackground"], [class*="folder_"] [class*="icon_"] {
     border-radius: 24% !important;
-    background: hsl(0 0% 100% / .14) !important;
-    backdrop-filter: blur(12px);
 }
 
 /* red iOS badge in the top-right corner */

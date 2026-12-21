@@ -30,6 +30,12 @@ const settings = definePluginSettings({
         default: true,
         onChange: v => v ? enableStyle(style) : disableStyle(style)
     },
+    accentColor: {
+        type: OptionType.STRING,
+        description: "Accent color (buttons, links, the round server buttons). Hex like #0A84FF",
+        default: "#0A84FF",
+        onChange: () => applyVars()
+    },
     solidity: {
         type: OptionType.SLIDER,
         description: "Background: 0 = see-through glass, 100 = solid dark",
@@ -49,16 +55,59 @@ function mix(from: number, to: number, t: number) {
 }
 
 /** 0 = the glass look, 100 = a normal solid dark Discord */
+function hexToHsl(hex: string): [number, number, number] | null {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+    let h = 0, s = 0;
+    if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+        h *= 60;
+    }
+    return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+}
+
+function accentCss() {
+    const hex = (settings.store.accentColor || "#0A84FF").trim();
+    const hsl = hexToHsl(hex);
+    if (!hsl || hex.toUpperCase() === "#0A84FF") return "";
+    const [h, s, l] = hsl;
+    return `
+:root:root, :root:root .theme-dark, :root:root .theme-light {
+    --accent-hue: ${h} !important;
+    --accent-saturation: ${s}% !important;
+    --accent-lightness: ${l}% !important;
+    --brand-500: ${hex} !important;
+    --brand-560: ${hex} !important;
+    --brand-experiment: ${hex} !important;
+    --background-brand: ${hex} !important;
+    --button-filled-brand-background: ${hex} !important;
+    --text-brand: ${hex} !important;
+    --text-link: ${hex} !important;
+}
+/* the round buttons in the server list (Add a Server, Discover, servers without a picture) */
+[class*="guilds"] [class*="circleIconButton"],
+[class*="guilds"] [data-list-item-id^="guildsnav___"] [class*="acronym"],
+[class*="guilds"] [data-list-item-id="guildsnav___create-join-button"] [class*="childWrapper"],
+[class*="guilds"] [data-list-item-id="guildsnav___guild-discover-button"] [class*="childWrapper"] {
+    background-color: ${hex} !important;
+}`;
+}
+
 function applyVars() {
     const t = Math.max(0, Math.min(100, settings.store.solidity ?? 0)) / 100;
     varsEl ??= document.head.appendChild(document.createElement("style"));
     varsEl.id = "apple-theme-vars";
-    varsEl.textContent = t === 0 ? "" : `
+    varsEl.textContent = accentCss() + (t === 0 ? "" : `
 :root:root, :root:root .theme-dark {
     --app-bg: hsl(240, 3%, ${mix(0, 7, t)}%, ${mix(0.18, 1, t)}) !important;
     --sidebar-color: hsl(240, 3%, ${mix(0, 9, t)}%, ${mix(0.22, 1, t)}) !important;
     --main-content-color: hsl(240, 3%, ${mix(0, 11, t)}%, ${mix(0.12, 1, t)}) !important;
-}`;
+}`);
 }
 
 /* ----------------------------- folder colors ----------------------------- */
@@ -225,7 +274,7 @@ const folderMenuPatch: NavContextMenuPatchCallback = (children, props: any) => {
 /* ------------------------------ the tab ------------------------------ */
 
 function AppearanceTab() {
-    const s = settings.use(["useAppleTheme", "solidity"]);
+    const s = settings.use(["useAppleTheme", "solidity", "accentColor"]);
     const general = Settings as any;
 
     return (
@@ -259,6 +308,21 @@ function AppearanceTab() {
 
             <Divider className={Margins.top16 + " " + Margins.bottom16} />
 
+            <Heading className={Margins.bottom8}>🎨 Accent color</Heading>
+            <Paragraph className={Margins.bottom8} style={{ color: "var(--text-muted)" }}>
+                The color of buttons, links and the round buttons in the server list (Add a Server, Discover, servers without a picture).
+            </Paragraph>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                {APPLE_COLORS.map(([name, hex]) => (
+                    <Swatch key={hex} color={hex === "#007AFF" ? "#0A84FF" : hex} title={name} size={28}
+                        selected={(s.accentColor || "#0A84FF").toUpperCase() === (hex === "#007AFF" ? "#0A84FF" : hex)}
+                        onClick={() => s.accentColor = hex === "#007AFF" ? "#0A84FF" : hex} />
+                ))}
+                <CustomColor value={s.accentColor || "#0A84FF"} title="Pick any accent color" size={28} onPick={hex => s.accentColor = hex} />
+            </div>
+
+            <Divider className={Margins.top16 + " " + Margins.bottom16} />
+
             <FormSwitch
                 title="See the desktop behind Discord"
                 description="Makes the whole window transparent. Needs a full Discord restart (Quit from the tray and open it again)."
@@ -282,7 +346,7 @@ function AppearanceTab() {
                 className={Margins.top8}
                 size="small"
                 variant="secondary"
-                onClick={() => { s.solidity = 0; s.useAppleTheme = true; }}
+                onClick={() => { s.solidity = 0; s.useAppleTheme = true; s.accentColor = "#0A84FF"; }}
             >
                 Reset to AppleCord default
             </Button>
