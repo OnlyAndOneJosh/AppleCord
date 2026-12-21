@@ -22,6 +22,7 @@ const CSS = `
 #apple-cc {
     position: fixed; top: 38px; right: 8px; width: 320px; z-index: 100003;
     border-radius: 22px; padding: 12px; ${GLASS}
+    background: hsl(240 3% 10% / .74) !important; backdrop-filter: blur(40px) saturate(1.6) !important;
     display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
     animation: ccIn .28s cubic-bezier(.2,.9,.3,1.2); transform-origin: top right;
 }

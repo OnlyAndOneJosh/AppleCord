@@ -32,6 +32,9 @@ const CSS = `
 #apple-nc {
     position: fixed; top: 38px; right: 8px; bottom: 8px; width: 360px; z-index: 100003;
     border-radius: 22px; padding: 16px; overflow-y: auto; ${GLASS}
+    /* thicker glass: what's behind (chat, member list) must not show through the text */
+    background: hsl(240 3% 10% / .74) !important;
+    backdrop-filter: blur(40px) saturate(1.6) !important;
     animation: ncIn .35s cubic-bezier(.2,.9,.3,1.1);
 }
 #apple-nc.out { animation: ncOut .25s ease-in forwards; }
