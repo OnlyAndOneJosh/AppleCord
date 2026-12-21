@@ -190,6 +190,12 @@ export const settings = definePluginSettings({
         default: true,
         restartNeeded: true
     },
+    homeLogo: {
+        type: OptionType.BOOLEAN,
+        description: "Show the AppleCord logo instead of the Discord logo on the Home button",
+        default: true,
+        restartNeeded: true
+    },
     /* ---- Sounds tab (hidden here, shown in Settings → Sounds) ---- */
     soundVolume: {
         type: OptionType.SLIDER,

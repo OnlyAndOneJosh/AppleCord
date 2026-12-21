@@ -5,6 +5,7 @@
  *  - dialogs ("Are you sure?") slide down from the top like macOS sheets
  */
 
+import { LOGO } from "./logo";
 import { addStyle, onAdded } from "./util";
 
 const ICONS_CSS = `
@@ -231,4 +232,19 @@ export function startContactCards() {
         document.querySelectorAll(".apple-contact").forEach(e => e.classList.remove("apple-contact"));
         remove();
     };
+}
+
+/* ------------------------- AppleCord logo on the Home button ------------------------- */
+
+export function startHomeLogo() {
+    return addStyle(`
+[data-list-item-id="guildsnav___home"] svg:not([class*="badge"]),
+[data-list-item-id="guildsnav___home"] [class*="childWrapper"] > svg {
+    opacity: 0 !important;
+}
+[data-list-item-id="guildsnav___home"] [class*="childWrapper"] {
+    background: url("${LOGO}") center / cover no-repeat !important;
+    border-radius: 24% !important;
+}
+`);
 }
