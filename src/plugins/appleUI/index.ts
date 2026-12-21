@@ -918,7 +918,7 @@ function glassUpdate() {
 
     const from = glassMouse.t instanceof Element ? glassMouse.t : null;
     let el = from?.closest<HTMLElement>(GLASS_TARGETS) ?? null;
-    if (el?.closest("#apple-glass, #apple-island, #apple-traffic, .apple-banner")) el = null;
+    if (el?.closest('#apple-glass, #apple-island, #apple-traffic, .apple-banner, [class*="channelTextArea"]')) el = null;
 
     const r = el?.getBoundingClientRect();
     // skip tiny things and big areas (whole messages, panels)

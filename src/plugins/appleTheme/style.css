@@ -68,7 +68,7 @@
 
 	/* POPOUT SETTINGS */
     --popout-color: hsl(0,0%,0%,0.46);
-    --popout-blur: 24px;
+    --popout-blur: 14px;
     --popout-radius: 14px;
     --popout-shadow: 0 20px 40px hsl(0,0%,0%,0.44);
     --popout-shadow-border: inset 0 1px 1px hsl(0,100%,100%,0.35), inset 0 -1px 2px hsl(0,0%,0%,0.25), inset 0 0 0 1px hsl(0,100%,100%,0.04); /* Set this variable to none to remove the popout liquid glass border */
@@ -218,14 +218,15 @@ body, input, textarea, button {
 }
 
 /* ===== SOFT "POP" ANIMATIONS ===== */
+/* only fade: scaling a blurred glass panel makes big popouts (like Gift / Nitro) stutter */
 @keyframes applePop {
-	from { opacity: 0; transform: scale(0.94); }
-	to   { opacity: 1; transform: scale(1); }
+	from { opacity: 0; }
+	to   { opacity: 1; }
 }
 [role="menu"],
 [id^="popout_"] > *,
 [class*="layerContainer"] [role="dialog"] {
-	animation: applePop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+	animation: applePop 0.14s ease-out;
 }
 
 /* ===== GLASS EDGE AROUND THE WINDOW ===== */

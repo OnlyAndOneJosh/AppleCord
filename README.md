@@ -22,7 +22,7 @@ AppleCord is built on top of [Vencord](https://github.com/Vendicated/Vencord), s
 1. Download **AppleCord-Installer.exe** from [here](https://github.com/OnlyAndOneJosh/AppleCord/releases/latest).
 2. Open it and press **Install**. That's it. It closes Discord, sets everything up and opens it again.
 
-Want the see-through window? Go to **Settings → AppleCord**, turn on **Enable window transparency** and restart Discord.
+Want to see your desktop behind Discord? Go to **Settings → Appearance**, turn on **See the desktop behind Discord** and restart Discord.
 
 AppleCord updates itself, so you only do this once. If you ever want it gone, open the installer again and press **Uninstall**.
 
@@ -52,6 +52,8 @@ AppleCord updates itself, so you only do this once. If you ever want it gone, op
 - "Delivered" under your last message
 - Confetti when someone says congrats 🎉, and a little screen shake for messages with **!!!**
 - Soft Mac-style sounds and ringtones (pick your own in **Settings → Sounds**)
+
+Not a fan of the glass look? In **Settings → Appearance** you can make it as solid as you want, or turn the AppleCord theme off and use any theme you like. The Mac features keep working either way.
 
 Too much going on, or your PC is on the slow side? Turn on **Performance mode** in the AppleUI plugin settings. And if you don't like something, every single feature can be switched off in **Settings → AppleCord → Plugins**.
 

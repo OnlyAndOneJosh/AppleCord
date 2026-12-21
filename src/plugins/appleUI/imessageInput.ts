@@ -37,26 +37,39 @@ const CSS = `
     color: hsl(0 0% 100% / .38);
 }
 
-/* round grey "+" */
+/* round grey "+", centred next to the text */
+[class*="channelTextArea"] [class*="attachWrapper"] {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    align-self: center !important;
+    display: flex !important; align-items: center;
+    margin: 0 2px 0 6px !important;
+    padding: 0 !important;
+}
 [class*="channelTextArea"] [class*="attachButton"],
 [class*="channelTextArea"] [class*="attachWrapper"] button {
-    width: 30px !important; height: 30px !important;
+    position: static !important;
+    width: 28px !important; height: 28px !important;
+    min-height: 0 !important;
     border-radius: 50% !important;
     background: hsl(0 0% 100% / .14) !important;
     display: flex !important; align-items: center; justify-content: center;
-    margin: 0 4px !important;
+    margin: 0 !important;
     padding: 0 !important;
+    transition: background .15s;
 }
+[class*="channelTextArea"] [class*="attachButton"]:hover { background: hsl(0 0% 100% / .22) !important; }
 [class*="channelTextArea"] [class*="attachButton"] svg { width: 18px !important; height: 18px !important; color: hsl(0 0% 100% / .8) !important; }
 
 /* the small buttons on the right look quieter, like iMessage */
 [class*="channelTextArea"] [class*="buttons_"] button,
 [class*="channelTextArea"] [class*="buttons_"] [role="button"] {
     opacity: .6;
-    transition: opacity .15s, transform .15s;
+    transition: opacity .15s;
 }
 [class*="channelTextArea"] [class*="buttons_"] button:hover,
-[class*="channelTextArea"] [class*="buttons_"] [role="button"]:hover { opacity: 1; transform: scale(1.08); }
+[class*="channelTextArea"] [class*="buttons_"] [role="button"]:hover { opacity: 1; }
 
 /* blue send button */
 .apple-send {
