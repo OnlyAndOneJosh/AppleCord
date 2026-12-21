@@ -13,14 +13,14 @@
 
 ---
 
-Hey! 👋 I always liked how clean everything looks on a Mac and an iPhone, so I made Discord look and feel the same way. Glass panels, iMessage bubbles, the little red-yellow-green buttons, Apple emoji – all of it, on Windows.
+Hey! 👋 I always liked how clean everything looks on a Mac and an iPhone, so I made Discord look and feel the same way. Glass panels, iMessage bubbles, the little red, yellow and green buttons, Apple emoji. All of it, on Windows.
 
 AppleCord is built on top of [Vencord](https://github.com/Vendicated/Vencord), so all the Vencord plugins you know are here too.
 
 ## How to install
 
 1. Download **AppleCord-Installer.exe** from [here](https://github.com/OnlyAndOneJosh/AppleCord/releases/latest).
-2. Open it and press **Install**. That's it – it closes Discord, sets everything up and opens it again.
+2. Open it and press **Install**. That's it. It closes Discord, sets everything up and opens it again.
 
 Want the see-through window? Go to **Settings → AppleCord**, turn on **Enable window transparency** and restart Discord.
 
@@ -32,7 +32,7 @@ AppleCord updates itself, so you only do this once. If you ever want it gone, op
 
 **It looks like Apple**
 - Glass everywhere, Apple blue and a font that looks like the one on a Mac
-- Your messages in green bubbles on the right, everyone else's in grey – just like iMessage
+- Your messages in green bubbles on the right, everyone else's in grey, just like iMessage
 - Apple emoji instead of Discord's
 - Server icons shaped like iPhone apps, with the little red number for pings
 - Profiles that look like a contact card on your iPhone
@@ -42,8 +42,8 @@ AppleCord updates itself, so you only do this once. If you ever want it gone, op
 - A **Dynamic Island** that shows your call timer, the song you're playing and who's typing
 - **Control Center** (click ◐) for mute, sound, volume and your status
 - **Notification Center** (click the clock) with everything you missed
-- **Launchpad** – press **F4** to see all your servers at once
-- **Quick Look** – hover over a picture and press **Space**
+- **Launchpad**: press **F4** to see all your servers at once
+- **Quick Look**: hover over a picture and press **Space**
 - Notifications that pop up in the corner like on a Mac, with a **Reply** button
 
 **It feels like iMessage**
@@ -59,7 +59,7 @@ Coming from Vencord? Your settings, themes and plugins stay exactly how they wer
 
 ## "My antivirus says it's a virus!"
 
-It's not, promise. A few antivirus programs get nervous because the installer is small, not signed, and changes Discord's files – every Discord mod installer gets this. Most antiviruses find nothing ([see the scan](https://www.virustotal.com/gui/file/0e159efc3d994100a6303ea07b5bb863c9a721498f5c031b47043510c1a11cc5)), and you can read the installer's whole code [right here](installer/AppleCordInstaller.cs).
+It's not, promise. A few antivirus programs get nervous because the installer is small, not signed, and changes Discord's files. Every Discord mod installer gets this. Most antiviruses find nothing ([see the scan](https://www.virustotal.com/gui/file/0e159efc3d994100a6303ea07b5bb863c9a721498f5c031b47043510c1a11cc5)), and you can read the installer's whole code [right here](installer/AppleCordInstaller.cs).
 
 ## Need help?
 
@@ -69,10 +69,10 @@ Something broken or got an idea? Come say hi in the **[AppleCord Discord](https:
 
 - Discord doesn't officially allow mods like this. People basically never get banned for it, but it's your call.
 - It only works with the normal Discord app, not Discord's new Rust app (Phoenix).
-- AppleCord isn't made by Apple or Discord – it's just a fan project.
+- AppleCord isn't made by Apple or Discord. It's just a fan project.
 
 ## Thanks
 
-Huge thanks to [Vendicated and everyone behind Vencord](https://github.com/Vendicated/Vencord) – AppleCord wouldn't exist without them. The theme started from [Translucence](https://github.com/CapnKitten/BetterDiscord) by CapnKitten, and the emoji come from [emoji-data](https://github.com/iamcal/emoji-data).
+Huge thanks to [Vendicated and everyone behind Vencord](https://github.com/Vendicated/Vencord), AppleCord wouldn't exist without them. The theme started from [Translucence](https://github.com/CapnKitten/BetterDiscord) by CapnKitten, and the emoji come from [emoji-data](https://github.com/iamcal/emoji-data).
 
 AppleCord is licensed under [GPL-3.0](LICENSE), same as Vencord.
