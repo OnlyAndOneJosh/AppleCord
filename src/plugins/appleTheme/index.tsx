@@ -119,9 +119,12 @@ function sidebarCss() {
     return Object.entries(getSidebarColors())
         .filter(([id, hex]) => /^[\w-]+$/.test(id) && /^#[0-9a-f]{6}$/i.test(hex))
         .map(([id, hex]) => `
-[data-list-item-id="${id}"] [class*="childWrapper"],
-[data-list-item-id="${id}"] [class*="circleIconButton"],
-[data-list-item-id="${id}"] [class*="acronym"] { background-color: ${hex} !important; }`).join("");
+html body [data-list-item-id="${id}"]:is([class*="circleIconButton"], [class*="childWrapper"]),
+html body [data-list-item-id="${id}"] :is([class*="circleIconButton"], [class*="childWrapper"], [class*="acronym"]),
+html body [data-list-item-id="${id}"]:hover :is([class*="circleIconButton"], [class*="childWrapper"]) {
+    background: ${hex} !important;
+    --brand-500: ${hex}; --green-360: ${hex};
+}`).join("");
 }
 
 function applyVars() {
