@@ -7,7 +7,7 @@ import { toggleControlCenter, toggleFocus } from "./controlCenter";
 import { openLaunchpad } from "./launchpad";
 import { toggleNotificationCenter } from "./notificationCenter";
 import { settings } from "./settings";
-import { addStyle, afterTrafficLights, closePopovers, hideUnderTrafficLights, el, native, onOutside, openExternal, shared, titleBarCenter } from "./util";
+import { addStyle, afterTrafficLights, closePopovers, hideUnderTrafficLights, el, native, onOutside, openExternal, shared, titleBarCenter, every } from "./util";
 
 interface Item { label?: string; key?: string; action?: () => void; sep?: true; }
 
@@ -207,11 +207,11 @@ export function startMenuBar(showMenus = true) {
     if (settings.store.notificationCenter) clock.onclick = () => toggleNotificationCenter(clock);
     right.appendChild(clock);
     updateClock(clock);
-    clockTimer = setInterval(() => updateClock(clock), 10000);
+    clockTimer = every(() => updateClock(clock), 10000);
 
     document.body.append(bar, right);
     place();
-    placeTimer = setInterval(place, 2000);
+    placeTimer = every(place, 2000);
     window.addEventListener("resize", place);
 
     return () => {

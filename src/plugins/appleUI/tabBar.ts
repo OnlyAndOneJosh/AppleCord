@@ -8,7 +8,7 @@
 import * as DataStore from "@api/DataStore";
 import { ChannelStore, FluxDispatcher, GuildStore, IconUtils, NavigationRouter, SelectedChannelStore, SelectedGuildStore, UserStore } from "@webpack/common";
 
-import { addStyle, afterTrafficLights, avatarUrl, el, hideUnderTrafficLights, titleBarCenter } from "./util";
+import { addStyle, afterTrafficLights, avatarUrl, el, hideUnderTrafficLights, titleBarCenter, every } from "./util";
 
 interface Tab { path: string; }
 
@@ -265,9 +265,9 @@ export function startTabBar() {
     }).catch(() => { tabs = [{ path: currentPath() }]; onTabNavigate(); });
 
     place();
-    placeTimer = setInterval(place, 2000);
+    placeTimer = every(place, 2000);
     let lastPath = location.pathname;
-    const pathTimer = setInterval(() => {
+    const pathTimer = every(() => {
         if (location.pathname !== lastPath) { lastPath = location.pathname; onTabNavigate(); }
     }, 400);
     window.addEventListener("resize", place);

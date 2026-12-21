@@ -163,3 +163,8 @@ export function onAdded(fn: AddedListener) {
         }
     };
 }
+
+/** like setInterval, but does nothing while Discord is minimized or hidden (saves CPU/GPU) */
+export function every(fn: () => void, ms: number) {
+    return setInterval(() => { if (!document.hidden) fn(); }, ms);
+}

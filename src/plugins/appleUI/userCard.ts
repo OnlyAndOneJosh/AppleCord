@@ -8,7 +8,7 @@
  * (parallax, like iPhone wallpapers) and glows a bit.
  */
 
-import { addStyle } from "./util";
+import { addStyle, every } from "./util";
 
 const CSS = `
 .apple-card {
@@ -144,7 +144,7 @@ export function startUserCard() {
     const remove = addStyle(CSS);
     attach();
     // Discord sometimes rebuilds the panel (switching servers, joining voice) - re-attach
-    timer = setInterval(() => {
+    timer = every(() => {
         if (!card || !document.contains(card)) attach();
         else markNameplate(); // the nameplate can load later or change
     }, 1500);

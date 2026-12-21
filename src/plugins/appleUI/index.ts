@@ -34,7 +34,7 @@ import SoundsTab, { SpeakerIcon } from "./SoundsTab";
 import { settings } from "./settings";
 import { playBannerSound, playSound } from "./sounds";
 import { startSystemSettings } from "./systemSettings";
-import { addStyle, avatarUrl, isShopPage, onAdded, shared } from "./util";
+import { addStyle, avatarUrl, isShopPage, onAdded, shared, every } from "./util";
 import { sendMessage } from "@utils/discord";
 import { ChannelStore, GuildStore, MessageStore, NavigationRouter, SelectedChannelStore, UserStore, VoiceStateStore } from "@webpack/common";
 
@@ -88,6 +88,8 @@ const CSS_SPOTLIGHT = `
     box-shadow: none !important;
 }
 [class*="quickswitcher_"] [class*="protip"] { display: none !important; }
+/* our floating layers repaint on their own, without making Discord repaint behind them */
+#apple-glass, #apple-island, #apple-traffic, #apple-tabbar, #apple-menu, .apple-banner { contain: layout style; }
 /* Discord's own window behind the search box: make it invisible, so only our Spotlight box shows */
 [role="dialog"]:has([class*="quickswitcher_"]),
 *:has(> [class*="quickswitcher_"]) {
@@ -338,7 +340,7 @@ function startTraffic() {
     document.body.appendChild(trafficEl);
 
     placeTraffic();
-    const t = setInterval(placeTraffic, 2000);
+    const t = every(placeTraffic, 2000);
     window.addEventListener("resize", placeTraffic);
     cleanups.push(() => { clearInterval(t); window.removeEventListener("resize", placeTraffic); });
 }
@@ -828,7 +830,7 @@ function userName(id: string) {
 function startIsland() {
     islandEl = document.createElement("div");
     islandEl.id = "apple-island";
-    liveTimer = setInterval(() => {
+    liveTimer = every(() => {
         islandEl?.querySelectorAll<HTMLElement>(".ai-timer").forEach(tm => {
             tm.textContent = formatDuration(Date.now() - Number(tm.dataset.start));
         });
@@ -1080,7 +1082,7 @@ export default definePlugin({
 
         // On the Shop, turn off blur (it has dozens of animated cards, blur behind each one makes it stutter)
         cleanups.push(addStyle(`body.apple-shop * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`));
-        const shopTimer = setInterval(() => document.body.classList.toggle("apple-shop", isShopPage()), 1000);
+        const shopTimer = every(() => document.body.classList.toggle("apple-shop", isShopPage()), 1000);
         cleanups.push(() => { clearInterval(shopTimer); document.body.classList.remove("apple-shop"); });
 
         // Performance mode: no blur and no animations anywhere
