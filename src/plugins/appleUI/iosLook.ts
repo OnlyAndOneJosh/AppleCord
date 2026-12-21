@@ -27,7 +27,7 @@ const ICONS_CSS = `
 [data-list-item-id^="guildsnav___"] [class*="icon_"],
 [data-list-item-id^="guildsnav___"] [class*="wrapper_"] {
     border-radius: 24% !important;
-    transition: border-radius .2s ease, transform .15s ease;
+    transition: none !important; /* Discord animates folders opening; extra transitions here made it stutter */
 }
 [data-list-item-id^="guildsnav___"] img {
     box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .08);

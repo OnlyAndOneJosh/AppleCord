@@ -64,7 +64,6 @@ const CSS_DOCK = `
 [data-list-item-id^="guildsnav___"] {
     transition: transform .12s ease-out !important;
     transform-origin: center center;
-    will-change: transform;
 }
 `;
 
@@ -367,7 +366,11 @@ function updateDock() {
     const MAX = 0.32;    // maximum growth (0.32 = +32%)
     items.forEach(el => {
         const r = el.getBoundingClientRect();
-        if (r.bottom < navRect.top - RANGE || r.top > navRect.bottom + RANGE) return;
+        // only the icons near the cursor; the rest are reset once and then left alone
+        if (Math.abs(e.clientY - (r.top + r.height / 2)) > RANGE + 40) {
+            if (el.style.transform) el.style.transform = "";
+            return;
+        }
         const d = Math.abs(e.clientY - (r.top + r.height / 2));
         const k = Math.max(0, 1 - d / RANGE);
         const s = 1 + MAX * k * k * (3 - 2 * k); // smoothstep for a soft falloff
