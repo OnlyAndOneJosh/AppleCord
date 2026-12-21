@@ -6,7 +6,7 @@
  */
 
 import * as DataStore from "@api/DataStore";
-import { ChannelStore, GuildStore, IconUtils, NavigationRouter, SelectedChannelStore, SelectedGuildStore, UserStore } from "@webpack/common";
+import { ChannelStore, FluxDispatcher, GuildStore, IconUtils, NavigationRouter, SelectedChannelStore, SelectedGuildStore, UserStore } from "@webpack/common";
 
 import { addStyle, afterTrafficLights, avatarUrl, el, hideUnderTrafficLights, titleBarCenter } from "./util";
 
@@ -179,6 +179,15 @@ export function onTabNavigate() {
     save();
 }
 
+/** opens Discord's "Find or start a conversation" box (the same as Ctrl+K) */
+function openQuickSwitcher() {
+    try {
+        FluxDispatcher.dispatch({ type: "QUICKSWITCHER_SHOW", query: "", queryMode: null } as any);
+        return;
+    } catch { }
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", code: "KeyK", keyCode: 75, which: 75, ctrlKey: true, bubbles: true, cancelable: true }));
+}
+
 function place() {
     if (!root) return;
     hideUnderTrafficLights();
@@ -212,8 +221,7 @@ export function startTabBar() {
     root.append(
         btn(ICONS.back, "Back", () => history.back()),
         btn(ICONS.fwd, "Forward", () => history.forward()),
-        btn(ICONS.search, "Search (Ctrl+K)", () =>
-            document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", code: "KeyK", ctrlKey: true, bubbles: true, cancelable: true }))),
+        btn(ICONS.search, "Find or start a conversation (Ctrl+K)", openQuickSwitcher),
         tabsEl,
         btn(ICONS.plus, "New Tab (Ctrl+T)", newTab)
     );
