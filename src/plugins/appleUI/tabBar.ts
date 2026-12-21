@@ -24,6 +24,11 @@ let placeTimer: any = null;
 let switching = false; // true while we move to another tab ourselves
 
 const CSS = `
+/* Discord's own title bar content (some accounts get Discord's native tabs, back/forward, search and title there):
+   AppleCord's tab bar replaces all of it, so it is hidden; the window buttons stay */
+[class*="bar_"]:has([class*="winButton"]) > :not([class*="winButton"]):not(:has([class*="winButton"])) { visibility: hidden !important; }
+[class*="bar_"] [class*="leading_"], [class*="bar_"] [class*="title_"], [class*="bar_"] [role="tablist"] { visibility: hidden !important; }
+
 #apple-tabbar {
     position: fixed; z-index: 100001; height: 30px;
     display: flex; align-items: center; gap: 6px;

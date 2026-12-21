@@ -33,6 +33,9 @@ function ancestors(el: Element | null) {
 export async function saveDebug() {
     const parts: string[] = [`AppleCord debug ${new Date().toISOString()}  ${location.pathname.replace(/\d{6,}/g, "ID")}`];
 
+    const bar = document.querySelector('[class*="bar_"]:has([class*="winButton"])') ?? document.querySelector('[class*="bar_"]');
+    parts.push("\n===== TITLE BAR =====", ...(bar ? describe(bar, 0, 8).slice(0, 300) : ["not found"]));
+
     const nav = document.querySelector('[data-list-item-id^="guildsnav___"]')?.closest("nav");
     parts.push("\n===== SERVER LIST (first part) =====", ...(nav ? describe(nav, 0, 9).slice(0, 600) : ["not found"]));
 
