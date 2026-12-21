@@ -42,6 +42,12 @@ const TAPBACK_CSS = `
 [id^="message-reactions-"] [class*="reaction_"]:hover { transform: scale(1.08); }
 [id^="message-reactions-"] [class*="reactionMe"],
 [id^="message-reactions-"] [class*="reaction_"][class*="Me"] { background: #0a84ff !important; }
+/* the number next to the emoji stays readable: white on your blue reactions, light grey on others */
+[id^="message-reactions-"] [class*="reactionCount"],
+[id^="message-reactions-"] [class*="reaction_"] [class*="count"] { color: hsl(0 0% 100% / .85) !important; font-weight: 600 !important; }
+[id^="message-reactions-"] [class*="reactionMe"] [class*="reactionCount"],
+[id^="message-reactions-"] [class*="reactionMe"] [class*="count"],
+[id^="message-reactions-"] [class*="reaction_"][class*="Me"] [class*="count"] { color: #fff !important; }
 `;
 
 let bubble: HTMLDivElement | null = null;
