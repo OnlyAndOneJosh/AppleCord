@@ -2,6 +2,10 @@
  * Your account panel (bottom left: avatar, name, mic, headphones, settings)
  * becomes a floating 3D glass card that tilts towards your mouse, with a light
  * reflection that follows the cursor. Something no other Discord mod has.
+ *
+ * If you have a nameplate (the animated picture behind your name, like the moon and clouds),
+ * it becomes a 3D layer: it floats above the card, moves the other way when you move the mouse
+ * (parallax, like iPhone wallpapers) and glows a bit.
  */
 
 import { addStyle } from "./util";
@@ -47,6 +51,20 @@ const CSS = `
 .apple-card:hover::after { opacity: 1; }
 /* the parts inside float a little above the card */
 .apple-card > * { transform: translateZ(14px); }
+/* ---- nameplate in 3D ---- */
+.apple-nameplate {
+    transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -6px), 26px) scale(1.12) !important;
+    transition: transform .5s cubic-bezier(.2,.9,.3,1), filter .3s !important;
+    filter: drop-shadow(0 6px 10px hsl(0 0% 0% / .45)) saturate(1.25) brightness(1.08);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    pointer-events: none;
+}
+.apple-card.tilting .apple-nameplate { transition: transform .08s linear, filter .3s !important; }
+.apple-card:hover .apple-nameplate { filter: drop-shadow(0 10px 16px hsl(0 0% 0% / .5)) saturate(1.4) brightness(1.15); }
+/* the card clips the nameplate to its rounded shape */
+.apple-card.has-nameplate { overflow: hidden; }
+
 /* the panel around it should not draw its own box */
 .apple-card-parent { background: transparent !important; border: none !important; box-shadow: none !important; }
 `;
@@ -74,6 +92,8 @@ function onMove(e: MouseEvent) {
     card.style.setProperty("--ry", `${(x - 0.5) * 14}deg`);
     card.style.setProperty("--rx", `${(0.5 - y) * 18}deg`);
     card.style.setProperty("--mx", `${x * 100}%`);
+    card.style.setProperty("--px", ((x - 0.5) * 2).toFixed(3));
+    card.style.setProperty("--py", ((y - 0.5) * 2).toFixed(3));
     card.style.setProperty("--my", `${y * 100}%`);
 }
 
@@ -82,6 +102,22 @@ function onLeave() {
     card.classList.remove("tilting");
     card.style.setProperty("--rx", "0deg");
     card.style.setProperty("--ry", "0deg");
+    card.style.setProperty("--px", "0");
+    card.style.setProperty("--py", "0");
+}
+
+/** the nameplate is the big picture/video behind your name (much wider than the avatar) */
+function markNameplate() {
+    if (!card) return;
+    const cr = card.getBoundingClientRect();
+    let plate: HTMLElement | null = card.querySelector<HTMLElement>('[class*="nameplate" i] video, [class*="nameplate" i] img');
+    if (!plate) {
+        plate = Array.from(card.querySelectorAll<HTMLElement>("video, img"))
+            .find(m => m.getBoundingClientRect().width > Math.max(120, cr.width * 0.45)) ?? null;
+    }
+    card.querySelectorAll(".apple-nameplate").forEach(e => { if (e !== plate) e.classList.remove("apple-nameplate"); });
+    card.classList.toggle("has-nameplate", !!plate);
+    plate?.classList.add("apple-nameplate");
 }
 
 function attach() {
@@ -93,13 +129,15 @@ function attach() {
     card.parentElement?.classList.add("apple-card-parent");
     card.addEventListener("mousemove", onMove);
     card.addEventListener("mouseleave", onLeave);
+    markNameplate();
 }
 
 function detach() {
     if (!card) return;
     card.removeEventListener("mousemove", onMove);
     card.removeEventListener("mouseleave", onLeave);
-    card.classList.remove("apple-card", "tilting");
+    card.querySelectorAll(".apple-nameplate").forEach(e => e.classList.remove("apple-nameplate"));
+    card.classList.remove("apple-card", "tilting", "has-nameplate");
     card.parentElement?.classList.remove("apple-card-parent");
     card = null;
 }
@@ -108,7 +146,10 @@ export function startUserCard() {
     const remove = addStyle(CSS);
     attach();
     // Discord sometimes rebuilds the panel (switching servers, joining voice) - re-attach
-    timer = setInterval(() => { if (!card || !document.contains(card)) attach(); }, 1500);
+    timer = setInterval(() => {
+        if (!card || !document.contains(card)) attach();
+        else markNameplate(); // the nameplate can load later or change
+    }, 1500);
     return () => {
         clearInterval(timer);
         detach();
