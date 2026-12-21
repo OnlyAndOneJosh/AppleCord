@@ -127,11 +127,16 @@ let hub: MutationObserver | null = null;
 let pending: HTMLElement[] = [];
 let flushQueued = false;
 
+/** Discord's Shop / Nitro pages are full of animations: AppleCord stays out of their way there */
+export function isShopPage() {
+    return /^\/(shop|store|collectibles|nitro|quest-home)/.test(location.pathname);
+}
+
 function flushAdded() {
     flushQueued = false;
     const nodes = pending;
     pending = [];
-    if (!nodes.length) return;
+    if (!nodes.length || isShopPage()) return;
     addedListeners.forEach(fn => { try { fn(nodes); } catch { } });
 }
 
@@ -139,7 +144,9 @@ export function onAdded(fn: AddedListener) {
     addedListeners.add(fn);
     if (!hub) {
         hub = new MutationObserver(muts => {
+            if (isShopPage()) return; // nothing for us to do there, and it changes constantly
             for (const m of muts) m.addedNodes.forEach(n => { if (n instanceof HTMLElement) pending.push(n); });
+            if (pending.length > 2000) pending = pending.slice(-2000); // never let it pile up
             if (pending.length && !flushQueued) {
                 flushQueued = true;
                 requestAnimationFrame(flushAdded);

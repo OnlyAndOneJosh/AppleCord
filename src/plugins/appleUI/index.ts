@@ -32,7 +32,7 @@ import SoundsTab, { SpeakerIcon } from "./SoundsTab";
 import { settings } from "./settings";
 import { playBannerSound, playSound } from "./sounds";
 import { startSystemSettings } from "./systemSettings";
-import { addStyle, avatarUrl, onAdded, shared } from "./util";
+import { addStyle, avatarUrl, isShopPage, onAdded, shared } from "./util";
 import { sendMessage } from "@utils/discord";
 import { ChannelStore, GuildStore, MessageStore, NavigationRouter, SelectedChannelStore, UserStore, VoiceStateStore } from "@webpack/common";
 
@@ -919,6 +919,8 @@ function glassUpdate() {
     const from = glassMouse.t instanceof Element ? glassMouse.t : null;
     let el = from?.closest<HTMLElement>(GLASS_TARGETS) ?? null;
     if (el?.closest('#apple-glass, #apple-island, #apple-traffic, .apple-banner, [class*="channelTextArea"]')) el = null;
+    // no Liquid Glass on the Shop or in purchase windows (they animate a lot by themselves)
+    if (el && (isShopPage() || el.closest('[class*="collectible"], [class*="shop"], [class*="premium"], [class*="purchase"], [class*="checkout"]'))) el = null;
 
     const r = el?.getBoundingClientRect();
     // skip tiny things and big areas (whole messages, panels)
@@ -1032,6 +1034,11 @@ export default definePlugin({
         if ((s.messageAnim || s.effects) && !perf) startMsgAnim();
         if (s.island) startIsland();
         if (s.liquidGlass && !perf) startGlass();
+
+        // On the Shop, turn off blur (it has dozens of animated cards, blur behind each one makes it stutter)
+        cleanups.push(addStyle(`body.apple-shop * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`));
+        const shopTimer = setInterval(() => document.body.classList.toggle("apple-shop", isShopPage()), 500);
+        cleanups.push(() => { clearInterval(shopTimer); document.body.classList.remove("apple-shop"); });
 
         // Performance mode: no blur and no animations anywhere
         if (perf) {
