@@ -181,11 +181,14 @@ export function onTabNavigate() {
 
 /** opens Discord's "Find or start a conversation" box (the same as Ctrl+K) */
 function openQuickSwitcher() {
-    try {
-        FluxDispatcher.dispatch({ type: "QUICKSWITCHER_SHOW", query: "", queryMode: null } as any);
-        return;
-    } catch { }
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", code: "KeyK", keyCode: 75, which: 75, ctrlKey: true, bubbles: true, cancelable: true }));
+    try { FluxDispatcher.dispatch({ type: "QUICKSWITCHER_SHOW", query: "", queryMode: null } as any); } catch { }
+    // if that didn't open it, press Ctrl+K for the user
+    setTimeout(() => {
+        if (document.querySelector('[class*="quickswitcher"]')) return;
+        const opts: KeyboardEventInit = { key: "k", code: "KeyK", keyCode: 75, which: 75, ctrlKey: true, bubbles: true, cancelable: true };
+        (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", opts));
+        window.dispatchEvent(new KeyboardEvent("keydown", opts));
+    }, 150);
 }
 
 function place() {
