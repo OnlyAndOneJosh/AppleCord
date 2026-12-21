@@ -27,6 +27,7 @@ import { confetti, isConfetti, isSlam, slam, startEffects, startTapbacks } from 
 import { pushNotification, startNotificationCenter } from "./notificationCenter";
 import { startDesktopNotifications } from "./desktopNotifications";
 import { startDiscordSounds } from "./discordSounds";
+import { startDebugShortcut } from "./debug";
 import { startQuickLook } from "./quickLook";
 import { startUserCard } from "./userCard";
 import SoundsTab, { SpeakerIcon } from "./SoundsTab";
@@ -930,7 +931,7 @@ function glassUpdate() {
 
     const from = glassMouse.t instanceof Element ? glassMouse.t : null;
     let el = from?.closest<HTMLElement>(GLASS_TARGETS) ?? null;
-    if (el?.closest('#apple-glass, #apple-island, #apple-traffic, .apple-banner, [class*="channelTextArea"]')) el = null;
+    if (el?.closest('#apple-glass, #apple-island, #apple-traffic, .apple-banner, [class*="channelTextArea"], [data-list-item-id^="guildsnav___"]')) el = null;
     // no Liquid Glass on the Shop or in purchase windows (they animate a lot by themselves)
     if (el && (isShopPage() || el.closest('[class*="collectible"], [class*="shop"], [class*="premium"], [class*="purchase"], [class*="checkout"]'))) el = null;
 
@@ -1068,6 +1069,7 @@ export default definePlugin({
             if (i !== -1) SettingsPlugin.customEntries.splice(i, 1);
         });
         cleanups.push(startDiscordSounds());
+        cleanups.push(startDebugShortcut());
         startDesktopNotifications(); // normally already done by AppleBoot at startup
 
         // macOS / iMessage extras

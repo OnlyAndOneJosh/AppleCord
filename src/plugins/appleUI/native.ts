@@ -166,3 +166,17 @@ Notification.prototype.show = function (this: Notification) {
         n.emit("close", {});
     });
 };
+
+/* ------------------------------------------------------------------
+ * Debug snapshot: saves what Discord's UI is made of (class names, sizes)
+ * to %APPDATA%\Vencord\applecord-debug.txt, so AppleCord's look can be
+ * fixed for the current Discord version. Only written when you ask for it.
+ * ---------------------------------------------------------------- */
+import { writeFileSync } from "fs";
+import { join } from "path";
+
+export function saveDebugSnapshot(_e: IpcMainInvokeEvent, text: string) {
+    const file = join(process.env.APPDATA ?? "", "Vencord", "applecord-debug.txt");
+    writeFileSync(file, String(text).slice(0, 2_000_000), "utf8");
+    return file;
+}
