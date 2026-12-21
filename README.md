@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/icon.png" width="110" alt="AppleCord icon">
+<img src="assets/applecord-logo.png" width="110" alt="AppleCord icon">
 
 # AppleCord
 
