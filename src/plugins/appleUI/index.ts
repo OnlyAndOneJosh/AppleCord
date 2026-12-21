@@ -87,6 +87,14 @@ const CSS_SPOTLIGHT = `
     box-shadow: none !important;
 }
 [class*="quickswitcher_"] [class*="protip"] { display: none !important; }
+/* Discord's own window behind the search box: make it invisible, so only our Spotlight box shows */
+[role="dialog"]:has([class*="quickswitcher_"]),
+*:has(> [class*="quickswitcher_"]) {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+}
 @keyframes appleSpot { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
 `;
 
