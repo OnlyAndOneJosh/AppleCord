@@ -18,7 +18,8 @@ Hey! 👋 I always liked how clean everything looks on a Mac and an iPhone, so I
 AppleCord is built on top of [Vencord](https://github.com/Vendicated/Vencord), so all the Vencord plugins you know are here too.
 
 <p align="center">
-  <img src="assets/screenshot-favourites.png" width="820" alt="AppleCord: traffic lights, tabs, Dynamic Island with music, squircle server icons">
+  <img src="assets/screenshot-favourites.png" width="49%" alt="AppleCord: traffic lights, tabs, Dynamic Island with music, squircle server icons">
+  <img src="assets/screenshot-emoji.png" width="49%" alt="AppleCord: Apple emoji picker and the iMessage message box">
 </p>
 
 ## How to install
