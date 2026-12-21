@@ -7,6 +7,7 @@
  * how see-through it is, or turning the AppleCord theme off to use your own.
  */
 
+import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { definePluginSettings, Settings } from "@api/Settings";
 import { disableStyle, enableStyle } from "@api/Styles";
 import { Button } from "@components/Button";
@@ -18,7 +19,7 @@ import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import SettingsPlugin from "@plugins/_core/settings";
 import definePlugin, { OptionType } from "@utils/types";
-import { GuildStore, Slider, SortedGuildStore, useState, UserSettingsActionCreators } from "@webpack/common";
+import { GuildStore, Menu, Slider, SortedGuildStore, useState, UserSettingsActionCreators } from "@webpack/common";
 
 import style from "./style.css?managed";
 
@@ -121,6 +122,28 @@ function Swatch({ color, title, selected, onClick, size = 22 }: { color: string;
     );
 }
 
+/** a small round button that opens the system color picker, for any color you like */
+function CustomColor({ value, title, onPick, size = 22 }: { value: string | null; title: string; onPick(hex: string): void; size?: number; }) {
+    return (
+        <label title={title} style={{
+            width: size, height: size, borderRadius: "28%", cursor: "pointer", flexShrink: 0, position: "relative", overflow: "hidden",
+            background: "conic-gradient(#FF3B30, #FFCC00, #34C759, #5AC8FA, #007AFF, #AF52DE, #FF2D55, #FF3B30)"
+        }}>
+            <input
+                type="color"
+                defaultValue={value ?? "#007AFF"}
+                onChange={e => {
+                    // wait until you stop dragging in the picker, then save once
+                    const v = e.currentTarget.value.toUpperCase();
+                    clearTimeout((CustomColor as any).t);
+                    (CustomColor as any).t = setTimeout(() => onPick(v), 500);
+                }}
+                style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer", width: "100%", height: "100%" }}
+            />
+        </label>
+    );
+}
+
 function FolderColors() {
     const [folders, setFolders] = useState(getFolders);
     const refresh = () => setTimeout(() => setFolders(getFolders()), 600);
@@ -142,6 +165,7 @@ function FolderColors() {
                 {APPLE_COLORS.map(([name, hex]) => (
                     <Swatch key={hex} color={hex} title={`All folders ${name}`} onClick={() => applyAll(() => hex)} size={28} />
                 ))}
+                <CustomColor value={null} title="All folders: pick your own color" size={28} onPick={hex => applyAll(() => hex)} />
             </div>
 
             {folders.map(f => (
@@ -158,12 +182,41 @@ function FolderColors() {
                                 onClick={() => applyAll((_i, id) => id === f.id ? hex : null)}
                             />
                         ))}
+                        <CustomColor value={f.color} title="Pick your own color" size={18} onPick={hex => applyAll((_i, id) => id === f.id ? hex : null)} />
                     </div>
                 </div>
             ))}
         </>
     );
 }
+
+/* ------------- right-click a folder → Folder Color → pick a color ------------- */
+
+function ColorDot(color: string) {
+    return () => <div style={{ width: 14, height: 14, borderRadius: 4, background: color, boxShadow: "inset 0 1px 0 rgba(255,255,255,.3)" }} />;
+}
+
+const folderMenuPatch: NavContextMenuPatchCallback = (children, props: any) => {
+    const folderId = props?.folderId;
+    if (folderId == null) return; // only folders, not single servers
+    const id = String(folderId);
+    const current = intToHex(props?.folderColor);
+    children.push(
+        <Menu.MenuGroup>
+            <Menu.MenuItem id="applecord-folder-color" label="Folder Color">
+                {APPLE_COLORS.map(([name, hex]) => (
+                    <Menu.MenuItem
+                        key={hex}
+                        id={"applecord-folder-color-" + name.toLowerCase()}
+                        label={current === hex ? `${name}  ✓` : name}
+                        icon={ColorDot(hex)}
+                        action={() => setFolderColors((_i, fid) => fid === id ? hex : null)}
+                    />
+                ))}
+            </Menu.MenuItem>
+        </Menu.MenuGroup>
+    );
+};
 
 /* ------------------------------ the tab ------------------------------ */
 
@@ -250,6 +303,11 @@ export default definePlugin({
     dependencies: ["ThemeAttributes"],
     enabledByDefault: true,
     settings,
+
+    contextMenus: {
+        "guild-context": folderMenuPatch,
+        "guild-folder-context": folderMenuPatch
+    },
 
     start() {
         if (settings.store.useAppleTheme !== false) enableStyle(style);
