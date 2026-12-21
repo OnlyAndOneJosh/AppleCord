@@ -8,20 +8,31 @@
 import { addStyle, onAdded } from "./util";
 
 const CSS = `
-/* the field itself */
-[class*="channelTextArea"] [class*="scrollableContainer"],
-[class*="channelTextArea"] > [class*="inner"] {
+/* the field itself: only ONE element gets the rounded border, everything around it is cleared
+   (otherwise the theme's own box and ours sit on top of each other and you see two edges) */
+[class*="channelTextArea"],
+[class*="channelTextArea"] > [class*="inner"],
+[class*="channelTextArea"] [class*="scrollableContainer"] > [class*="inner"] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+[class*="channelTextArea"] [class*="scrollableContainer"] {
     border-radius: 20px !important;
     background: hsl(0 0% 100% / .06) !important;
     border: 1px solid hsl(0 0% 100% / .18) !important;
     box-shadow: none !important;
+    overflow: hidden !important;
     transition: border-color .2s, background .2s;
 }
-[class*="channelTextArea"]:focus-within [class*="scrollableContainer"],
-[class*="channelTextArea"]:focus-within > [class*="inner"] {
+[class*="channelTextArea"]:focus-within [class*="scrollableContainer"] {
     border-color: hsl(0 0% 100% / .3) !important;
     background: hsl(0 0% 100% / .08) !important;
 }
+/* room on both sides so nothing touches the edge */
+[class*="channelTextArea"] [class*="buttons_"] { padding-right: 8px !important; }
+[class*="channelTextArea"] [class*="textArea"] { padding-left: 4px !important; }
 [class*="channelTextArea"] [role="textbox"] {
     font-size: 15px !important;
     line-height: 20px !important;
@@ -44,7 +55,7 @@ const CSS = `
     height: auto !important;
     align-self: center !important;
     display: flex !important; align-items: center;
-    margin: 0 2px 0 6px !important;
+    margin: 0 4px 0 10px !important;
     padding: 0 !important;
 }
 [class*="channelTextArea"] [class*="attachButton"],
