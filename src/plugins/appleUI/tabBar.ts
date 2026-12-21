@@ -40,9 +40,9 @@ const CSS = `
     display: flex; align-items: center; gap: 9px; height: 30px; padding: 0 10px 0 7px;
     min-width: 90px; max-width: 230px; flex: 0 1 230px;
     border-radius: 9px; background: hsl(0 0% 100% / .045); border: 1px solid transparent;
-    cursor: default; position: relative; transition: background .15s;
-    animation: tbTabIn .25s cubic-bezier(.2,.9,.3,1.1);
+    cursor: default; position: relative; transition: background .15s, border-color .15s;
 }
+#apple-tabbar .tb-tab.new { animation: tbTabIn .25s cubic-bezier(.2,.9,.3,1.1); }
 @keyframes tbTabIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
 #apple-tabbar .tb-tab:hover { background: hsl(0 0% 100% / .08); }
 #apple-tabbar .tb-tab.active { background: hsl(0 0% 100% / .1); border-color: hsl(0 0% 100% / .06); }
@@ -124,7 +124,7 @@ function go(i: number) {
     if (t && t.path !== currentPath()) {
         switching = true;
         NavigationRouter.transitionTo(t.path);
-        setTimeout(() => { switching = false; }, 300);
+        setTimeout(() => { switching = false; }, 150);
     }
     render();
     save();
@@ -144,27 +144,50 @@ function newTab() {
     go(active + 1);
 }
 
+/**
+ * Updates the tabs in place: only what changed is touched, so switching servers doesn't
+ * rebuild every tab (that replayed the pop-in animation and reloaded the icons = flicker).
+ */
 function render() {
     if (!tabsEl) return;
-    tabsEl.replaceChildren();
+    const nodes = tabsEl.children as HTMLCollectionOf<HTMLElement>;
+    while (nodes.length > tabs.length) nodes[nodes.length - 1].remove();
+
     tabs.forEach((t, i) => {
-        const d = describe(t.path);
-        const tab = el("div", "tb-tab" + (i === active ? " active" : ""));
-        let ic: HTMLElement;
-        if (/^https?:/.test(d.icon)) {
-            const img = el("img", "tb-ic" + (d.square ? " sq" : ""));
-            img.src = d.icon;
-            ic = img;
-        } else ic = el("div", "tb-ic", d.icon);
-        const x = el("div", "tb-x", "✕");
-        x.title = "Close Tab";
+        let tab = nodes[i];
+        if (!tab) {
+            tab = el("div", "tb-tab new");
+            const x = el("div", "tb-x", "✕");
+            x.title = "Close Tab";
+            tab.append(el("div", "tb-ic"), el("div", "tb-name"), x);
+            tab.addEventListener("animationend", () => tab.classList.remove("new"), { once: true });
+            tabsEl!.appendChild(tab);
+        }
+        // handlers use the current index
+        const x = tab.lastElementChild as HTMLElement;
         x.onclick = e => { e.stopPropagation(); closeTab(i); };
-        if (tabs.length <= 1) x.style.display = "none";
-        tab.append(ic, el("div", "tb-name", d.name), x);
-        tab.title = d.name;
+        x.style.display = tabs.length <= 1 ? "none" : "";
         tab.onclick = () => go(i);
         tab.onauxclick = e => { if (e.button === 1) closeTab(i); };
-        tabsEl!.appendChild(tab);
+        tab.classList.toggle("active", i === active);
+
+        if (tab.dataset.path === t.path) return;   // nothing else changed
+        tab.dataset.path = t.path;
+        const d = describe(t.path);
+        const oldIc = tab.firstElementChild as HTMLElement;
+        const isImg = /^https?:/.test(d.icon);
+        if (isImg && oldIc instanceof HTMLImageElement) {
+            if (oldIc.src !== d.icon) oldIc.src = d.icon;
+            oldIc.className = "tb-ic" + (d.square ? " sq" : "");
+        } else {
+            let ic: HTMLElement;
+            if (isImg) { const img = el("img", "tb-ic" + (d.square ? " sq" : "")); img.decoding = "async"; img.src = d.icon; ic = img; }
+            else ic = el("div", "tb-ic", d.icon);
+            oldIc.replaceWith(ic);
+        }
+        const name = tab.children[1] as HTMLElement;
+        if (name.textContent !== d.name) name.textContent = d.name;
+        tab.title = d.name;
     });
 }
 
