@@ -375,3 +375,19 @@ button[aria-label="Open sticker picker"] {
 [data-is-self="true"] [id^="message-content-"] [class*="mention"] {
 	color: #fff !important;
 }
+
+/* ---------- Performance ----------
+   Translucence blurs the whole chat area live (backdrop-filter on the main content).
+   With AppleCord's background being a plain dark tint, that blur changes nothing you can see,
+   but the GPU had to blur the entire window on every frame (scrolling, folders, hover).
+   Turning it off looks the same and is much smoother. */
+.content_pog62O,
+#channelTabs-container,
+.directoryContainer_da3f59 {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+.container_HeWz1C::before,
+.popover_DpHsW6.popover_DpHsW6::before {
+    filter: none !important;
+}
