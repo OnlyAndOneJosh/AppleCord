@@ -17,8 +17,7 @@ const ICONS_CSS = `
 [data-list-item-id^="guildsnav___"] foreignObject {
     mask: none !important;
     -webkit-mask: none !important;
-    /* cut the whole icon (and anything dark behind it) to the squircle shape */
-    clip-path: inset(0 round 11.5px) !important;
+    /* no clip-path here: clipping ~30 icons every frame made the folder animation lag */
 }
 [class*="guilds"] foreignObject > div,
 [class*="guilds"] foreignObject img,

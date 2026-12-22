@@ -1057,6 +1057,12 @@ export default definePlugin({
     },
 
     start() {
+        // one-time "make it smooth" update: Liquid Glass (a blur that follows the mouse) is the heaviest effect,
+        // so it is turned off once; you can turn it back on in AppleUI settings
+        if (!settings.store.smoothMigrated) {
+            settings.store.smoothMigrated = true;
+            settings.store.liquidGlass = false;
+        }
         const s = settings.store;
         const perf = !!s.performanceMode;
         let css = CSS_BANNER;

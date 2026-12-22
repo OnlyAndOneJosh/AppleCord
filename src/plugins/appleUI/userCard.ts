@@ -17,7 +17,7 @@ const CSS = `
     border-radius: 18px !important;
     background:
         linear-gradient(160deg, hsl(0 0% 100% / .14), hsl(0 0% 100% / .03) 45%, hsl(0 0% 0% / .18)) !important;
-    backdrop-filter: blur(22px) saturate(1.6);
+    background-color: hsl(240 3% 14% / .92) !important; /* solid look, no live blur (blur + 3D tilt was expensive) */
     border: 1px solid hsl(0 0% 100% / .14) !important;
     box-shadow:
         0 18px 40px hsl(0 0% 0% / .55),
@@ -27,7 +27,6 @@ const CSS = `
     transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
     transform-style: preserve-3d;
     transition: transform .5s cubic-bezier(.2,.9,.3,1), box-shadow .3s;
-    will-change: transform;
 }
 .apple-card.tilting { transition: transform .08s linear, box-shadow .3s; }
 .apple-card:hover {

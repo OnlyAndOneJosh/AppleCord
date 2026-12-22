@@ -66,6 +66,12 @@ export const settings = definePluginSettings({
         default: false,
         restartNeeded: true
     },
+    smoothMigrated: {
+        type: OptionType.BOOLEAN,
+        description: "internal",
+        default: false,
+        hidden: true
+    },
     liquidGlass: {
         type: OptionType.BOOLEAN,
         description: "Liquid Glass hover: a light reflection follows your cursor over buttons",

@@ -461,6 +461,13 @@ export default definePlugin({
     },
 
     start() {
+        // the old Translucence theme does the same job as AppleCord's theme; running both (sometimes twice)
+        // stacks every blur and makes Discord lag, so it is switched off while the AppleCord theme is on
+        if (settings.store.useAppleTheme) {
+            const themes = Settings.enabledThemes ?? [];
+            const kept = themes.filter(t => !/translucence/i.test(t));
+            if (kept.length !== themes.length) Settings.enabledThemes = kept;
+        }
         if (settings.store.useAppleTheme !== false) enableStyle(style);
         applyVars();
         if (!SettingsPlugin.customEntries.some(e => e.key === "applecord_appearance")) {
